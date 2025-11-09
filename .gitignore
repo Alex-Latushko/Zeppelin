@@ -1,0 +1,98 @@
+# ============================
+# Unreal Engine 5 (C++) .gitignore
+# ============================
+
+# Build artifacts
+/Binaries/
+/Build/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+
+# Compiled config and project files
+*.sln
+*.xcodeproj
+*.xcworkspace
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# C++ build artifacts
+*.obj
+*.pdb
+*.exe
+*.dll
+*.lib
+*.app
+*.dylib
+*.exp
+*.log
+*.generated.*
+*.gen.cpp
+*.gen.h
+
+# Backup / autosave / temp files
+*.tmp
+*.bak
+*.swp
+*.swo
+*.swn
+*.old
+*.orig
+
+# IDE-specific
+.vscode/
+.idea/
+*.user
+*.userprefs
+*.suo
+*.ncb
+
+# Platform-specific folders
+/Android/
+/iOS/
+/LinuxNoEditor/
+/MacNoEditor/
+/WindowsNoEditor/
+/Windows/
+
+# Crash reports
+CrashReportClient/Saved/
+
+# Plugin build files
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+Plugins/*/Saved/
+
+# Optional: Ignore if you're not customizing Engine
+# /Engine/Binaries/
+/Engine/DerivedDataCache/
+/Engine/Intermediate/
+/Engine/Saved/
+
+# OS-specific
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+.vs/
+
+# Project Specific
+Maps/
+Content/MedievalDungeon/
+Content/StarterContent/
+Content/ParagonWraith/
+Content/ShooterGame/
+
+
+
+
+# Optional: Ignore these only if generated automatically
+# /Config/DefaultEditor.ini
+# /Config/DefaultEditorPerProjectUserSettings.ini
+
+# ============================
+# End of file
+# ============================
