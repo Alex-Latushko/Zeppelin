@@ -4,7 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
+
 #include "BazeZeppelinPawn.generated.h"
+
+class USpringArmComponent;
+class UCameraComponent;
 
 UCLASS()
 class ZEPPELIN_API ABazeZeppelinPawn : public APawn
@@ -26,4 +30,17 @@ public:
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
+
+protected:
+	UPROPERTY(EditAnywhere)
+	UStaticMeshComponent* bodyMesh;
+
+	UPROPERTY(EditAnywhere)
+	UStaticMeshComponent* tailMesh;
+
+	UPROPERTY(EditAnywhere)
+	USpringArmComponent* springArmComponent;
+
+	UPROPERTY(EditAnywhere)
+	UCameraComponent* cameraComponent;
 };
