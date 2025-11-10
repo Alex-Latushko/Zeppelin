@@ -10,6 +10,10 @@
 class USpringArmComponent;
 class UCameraComponent;
 
+class UInputAction;
+class UInputMappingContext;
+struct FInputActionValue;
+
 UCLASS()
 class ZEPPELIN_API ABazeZeppelinPawn : public APawn
 {
@@ -23,6 +27,10 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
+	void MoveForward();
+	void Rotate(const FInputActionValue& inputActionValue);
+	void Zoom(const FInputActionValue& inputActionValue);
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -32,6 +40,8 @@ public:
 
 
 protected:
+	USceneComponent* rootComponent;
+
 	UPROPERTY(EditAnywhere)
 	UStaticMeshComponent* bodyMesh;
 
@@ -43,4 +53,32 @@ protected:
 
 	UPROPERTY(EditAnywhere)
 	UCameraComponent* cameraComponent;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputMappingContext* inputMappingContext;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* moveForwardAction;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* rotateAction;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* ZoomAction;
+
+	UPROPERTY(EditAnywhere)
+	float movementSpeed;
+
+	UPROPERTY(EditAnywhere)
+	float rotationSpeed;
+
+	UPROPERTY(EditAnywhere, Category = "Zoom")
+	float maxArmLength = 1500;
+
+	UPROPERTY(EditAnywhere, Category = "Zoom")
+	float minArmLength = 300;
+
+	UPROPERTY(EditAnywhere, Category = "Zoom")
+	float deltaArmLength = 50;
+
 };

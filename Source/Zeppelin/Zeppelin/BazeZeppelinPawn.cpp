@@ -6,14 +6,27 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
 
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "InputAction.h"
+#include "InputActionValue.h"
+#include "InputMappingContext.h"
+
+#include "Kismet/GameplayStatics.h"
+
+
+
 // Sets default values
 ABazeZeppelinPawn::ABazeZeppelinPawn()
 {
  	// Set this pawn to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
+	rootComponent = CreateDefaultSubobject<USceneComponent>("RootComponent");
+	SetRootComponent(rootComponent);
+
 	bodyMesh = CreateDefaultSubobject<UStaticMeshComponent>("Body");
-	SetRootComponent(bodyMesh);
+	bodyMesh->SetupAttachment(rootComponent);
 
 	tailMesh = CreateDefaultSubobject<UStaticMeshComponent>("Tail");
 	tailMesh->SetupAttachment(bodyMesh);
@@ -29,8 +42,65 @@ ABazeZeppelinPawn::ABazeZeppelinPawn()
 void ABazeZeppelinPawn::BeginPlay()
 {
 	Super::BeginPlay();
+
+	APlayerController* playerController = Cast<APlayerController>(Controller);
+	if (!playerController) {
+		return;
+	}
+
+	ULocalPlayer* localPlayer = playerController->GetLocalPlayer();
+	if (!localPlayer) {
+		return;
+	}
+	UEnhancedInputComponent;
+
+
+	UEnhancedInputLocalPlayerSubsystem* subsystem =	ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(localPlayer);
+	if (!subsystem) {
+		return;
+	}
+
+	subsystem->AddMappingContext(inputMappingContext, 0);
 	
 }
+
+void ABazeZeppelinPawn::MoveForward()
+{
+	const float deltaTime = UGameplayStatics::GetWorldDeltaSeconds(GetWorld());
+	FVector delta = FVector(movementSpeed * deltaTime, 0, 0);
+	
+	AddActorLocalOffset(delta, true);
+
+	FRotator deltaTailRotation = FRotator(movementSpeed * deltaTime, 0, 0);
+	tailMesh->AddLocalRotation(deltaTailRotation);
+}
+
+void ABazeZeppelinPawn::Rotate(const FInputActionValue& inputActionValue)
+{
+	float value = inputActionValue.Get<float>();
+	const float deltaTime = GetWorld()->GetDeltaSeconds();
+	FRotator delta = FRotator(0, value * rotationSpeed * deltaTime, 0);
+
+	AddActorLocalRotation(delta, true);
+}
+
+void ABazeZeppelinPawn::Zoom(const FInputActionValue& inputActionValue)
+{
+	float value = inputActionValue.Get<float>();
+	float currentArmLength = springArmComponent->TargetArmLength;
+	currentArmLength += value * deltaArmLength;
+
+	if (currentArmLength > maxArmLength) {
+		currentArmLength = maxArmLength;
+	}
+
+	if (currentArmLength < minArmLength) {
+		currentArmLength = minArmLength;
+	}
+
+	springArmComponent->TargetArmLength = currentArmLength;
+}
+
 
 // Called every frame
 void ABazeZeppelinPawn::Tick(float DeltaTime)
@@ -44,5 +114,14 @@ void ABazeZeppelinPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
+	UEnhancedInputComponent* enhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent);
+	if (!enhancedInputComponent) {
+		return;
+	}
+
+	enhancedInputComponent->BindAction(moveForwardAction, ETriggerEvent::Triggered, this, &ABazeZeppelinPawn::MoveForward);
+
+	enhancedInputComponent->BindAction(rotateAction, ETriggerEvent::Triggered, this, &ABazeZeppelinPawn::Rotate);
+	enhancedInputComponent->BindAction(ZoomAction, ETriggerEvent::Triggered, this, &ABazeZeppelinPawn::Zoom);
 }
 
