@@ -14,7 +14,7 @@
 
 #include "Kismet/GameplayStatics.h"
 
-
+#include "../Tiles/BaseTile.h"
 
 // Sets default values
 ABazeZeppelinPawn::ABazeZeppelinPawn()
@@ -47,6 +47,10 @@ void ABazeZeppelinPawn::BeginPlay()
 	if (!playerController) {
 		return;
 	}
+
+	playerController->bShowMouseCursor = true;
+	playerController->bEnableClickEvents = true;
+	playerController->bEnableMouseOverEvents = true;
 
 	ULocalPlayer* localPlayer = playerController->GetLocalPlayer();
 	if (!localPlayer) {
@@ -101,6 +105,33 @@ void ABazeZeppelinPawn::Zoom(const FInputActionValue& inputActionValue)
 	springArmComponent->TargetArmLength = currentArmLength;
 }
 
+void ABazeZeppelinPawn::OnTileClick()
+{
+
+	APlayerController* playerController = Cast<APlayerController>(Controller);
+	if (!playerController) {
+		return;
+	}
+
+	FHitResult hitResult;
+	bool isHit = playerController->GetHitResultUnderCursor(ECC_Visibility, false, hitResult);
+	if (!isHit) {
+		return;
+	}
+
+	AActor* hitActor = hitResult.GetActor();
+	if (!hitActor) {
+		return;
+	}
+
+	ABaseTile* tileClicked = Cast<ABaseTile>(hitActor);
+	if (!tileClicked) {
+		return;
+	}
+
+	UE_LOG(LogTemp, Display, TEXT("Clicked on Tile: {%d, %d}"), tileClicked->mIndexes.X, tileClicked->mIndexes.Y);
+}
+
 
 // Called every frame
 void ABazeZeppelinPawn::Tick(float DeltaTime)
@@ -123,5 +154,7 @@ void ABazeZeppelinPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 
 	enhancedInputComponent->BindAction(rotateAction, ETriggerEvent::Triggered, this, &ABazeZeppelinPawn::Rotate);
 	enhancedInputComponent->BindAction(ZoomAction, ETriggerEvent::Triggered, this, &ABazeZeppelinPawn::Zoom);
+
+	enhancedInputComponent->BindAction(MouseLeftButtonClickAction, ETriggerEvent::Triggered, this, &ABazeZeppelinPawn::OnTileClick);
 }
 

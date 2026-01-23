@@ -14,6 +14,8 @@ class UInputAction;
 class UInputMappingContext;
 struct FInputActionValue;
 
+class ABaseTile;
+
 UCLASS()
 class ZEPPELIN_API ABazeZeppelinPawn : public APawn
 {
@@ -30,6 +32,7 @@ protected:
 	void MoveForward();
 	void Rotate(const FInputActionValue& inputActionValue);
 	void Zoom(const FInputActionValue& inputActionValue);
+	void OnTileClick();
 
 public:	
 	// Called every frame
@@ -65,6 +68,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* ZoomAction;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* MouseLeftButtonClickAction;
 
 	UPROPERTY(EditAnywhere)
 	float movementSpeed;
