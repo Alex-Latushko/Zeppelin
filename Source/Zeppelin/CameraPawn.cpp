@@ -15,6 +15,7 @@
 #include "Kismet/GameplayStatics.h"
 
 #include "Tiles/BaseTile.h"
+#include "Interfaces/SelectableInterface.h"
 
 // Sets default values
 ACameraPawn::ACameraPawn()
@@ -116,12 +117,12 @@ void ACameraPawn::OnTileClick()
 		return;
 	}
 
-	ABaseTile* tileClicked = Cast<ABaseTile>(hitActor);
-	if (!tileClicked) {
+	ISelectableInterface* clickedInterface = Cast<ISelectableInterface>(hitActor);
+	if (!clickedInterface) 
+	{
 		return;
 	}
-
-	UE_LOG(LogTemp, Display, TEXT("Clicked on Tile: {%d, %d}"), tileClicked->mIndexes.X, tileClicked->mIndexes.Y);
+	clickedInterface->OnSelected();
 }
 
 

@@ -5,6 +5,7 @@
 
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
+#include "Components/PointLightComponent.h"
 
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -30,6 +31,10 @@ ABazeZeppelinPawn::ABazeZeppelinPawn()
 
 	tailMesh = CreateDefaultSubobject<UStaticMeshComponent>("Tail");
 	tailMesh->SetupAttachment(bodyMesh);
+
+	pointLightComponent = CreateDefaultSubobject<UPointLightComponent>("SelectedMarker");
+	pointLightComponent->SetupAttachment(bodyMesh);
+	pointLightComponent->SetVisibility(false);
 
 	springArmComponent = CreateDefaultSubobject<USpringArmComponent>("SpringArm");
 	springArmComponent->SetupAttachment(bodyMesh);
@@ -155,5 +160,16 @@ void ABazeZeppelinPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	enhancedInputComponent->BindAction(ZoomAction, ETriggerEvent::Triggered, this, &ABazeZeppelinPawn::Zoom);
 
 	enhancedInputComponent->BindAction(MouseLeftButtonClickAction, ETriggerEvent::Triggered, this, &ABazeZeppelinPawn::OnTileClick);
+}
+
+void ABazeZeppelinPawn::OnSelected()
+{
+	pointLightComponent->SetVisibility(true);
+	UE_LOG(LogTemp, Display, TEXT("Zepelin selected"));
+}
+
+void ABazeZeppelinPawn::OnDeselected()
+{
+	pointLightComponent->SetVisibility(false);
 }
 

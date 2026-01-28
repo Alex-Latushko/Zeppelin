@@ -5,10 +5,13 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 
+#include "../Interfaces/SelectableInterface.h"
+
 #include "BazeZeppelinPawn.generated.h"
 
 class USpringArmComponent;
 class UCameraComponent;
+class UPointLightComponent;
 
 class UInputAction;
 class UInputMappingContext;
@@ -17,7 +20,7 @@ struct FInputActionValue;
 class ABaseTile;
 
 UCLASS()
-class ZEPPELIN_API ABazeZeppelinPawn : public APawn
+class ZEPPELIN_API ABazeZeppelinPawn : public APawn, public ISelectableInterface
 {
 	GENERATED_BODY()
 
@@ -41,6 +44,9 @@ public:
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
+	virtual void OnSelected() override;
+	virtual void OnDeselected() override;
+
 
 protected:
 	USceneComponent* rootComponent;
@@ -56,6 +62,9 @@ protected:
 
 	UPROPERTY(EditAnywhere)
 	UCameraComponent* cameraComponent;
+
+	UPROPERTY(EditAnywhere)
+	UPointLightComponent* pointLightComponent;
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputMappingContext* inputMappingContext;
