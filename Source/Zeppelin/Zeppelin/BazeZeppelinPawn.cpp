@@ -65,7 +65,6 @@ void ABazeZeppelinPawn::BeginPlay()
 	}
 
 	subsystem->AddMappingContext(inputMappingContext, 0);
-	
 }
 
 void ABazeZeppelinPawn::MoveForward()
