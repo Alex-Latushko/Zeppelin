@@ -15,3 +15,12 @@ ABaseTile::ABaseTile()
 
 }
 
+void ABaseTile::OnSelected()
+{
+	UE_LOG(LogTemp, Display, TEXT("Clicked on Tile: {%d, %d}"), mIndexes.X, mIndexes.Y);
+}
+
+void ABaseTile::OnDeselected()
+{
+}
+
