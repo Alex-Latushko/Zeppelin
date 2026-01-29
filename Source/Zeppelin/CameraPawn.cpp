@@ -16,6 +16,7 @@
 
 #include "Tiles/BaseTile.h"
 #include "Interfaces/SelectableInterface.h"
+#include "Level/LevelGameMode.h"
 
 // Sets default values
 ACameraPawn::ACameraPawn()
@@ -122,7 +123,13 @@ void ACameraPawn::OnTileClick()
 	{
 		return;
 	}
-	clickedInterface->OnSelected();
+
+	auto gameMode = ALevelGameMode::GetGameModeForActor(this);
+	if (!gameMode) {
+		return;
+	}
+
+	gameMode->SetSelectedObject(clickedInterface);
 }
 
 

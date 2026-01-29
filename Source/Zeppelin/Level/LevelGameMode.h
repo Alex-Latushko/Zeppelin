@@ -6,6 +6,9 @@
 #include "GameFramework/GameModeBase.h"
 #include "LevelGameMode.generated.h"
 
+
+class ISelectableInterface;
+
 /**
  * 
  */
@@ -13,5 +16,14 @@ UCLASS()
 class ZEPPELIN_API ALevelGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
+
+public:
+	static ALevelGameMode* GetGameModeForActor(AActor* actor);
+
+	void SetSelectedObject(ISelectableInterface* newObject);
+	ISelectableInterface* GetSelectedObject() const;
 	
+
+protected:
+	ISelectableInterface* mSelectedObject;
 };
