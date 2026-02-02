@@ -132,6 +132,39 @@ void ACameraPawn::OnTileClick()
 	gameMode->SetSelectedObject(clickedInterface);
 }
 
+void ACameraPawn::OnDoubleClick()
+{
+	APlayerController* playerController = Cast<APlayerController>(Controller);
+	if (!playerController) {
+		return;
+	}
+
+	FHitResult hitResult;
+	bool isHit = playerController->GetHitResultUnderCursor(ECC_Visibility, false, hitResult);
+	if (!isHit) {
+		return;
+	}
+
+	AActor* hitActor = hitResult.GetActor();
+	if (!hitActor) {
+		return;
+	}
+
+	ABaseTile* clickedTile = Cast<ABaseTile>(hitActor);
+	if (!clickedTile)
+	{
+		return;
+	}
+
+	auto gameMode = ALevelGameMode::GetGameModeForActor(this);
+	if (!gameMode) {
+		return;
+	}
+
+	FVector locationToMove = clickedTile->GetActorLocation();
+	gameMode->TryMoveToTile({ locationToMove.X, locationToMove.Y });
+}
+
 
 // Called every frame
 void ACameraPawn::Tick(float DeltaTime)
@@ -156,7 +189,6 @@ void ACameraPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 	enhancedInputComponent->BindAction(ZoomAction, ETriggerEvent::Triggered, this, &ACameraPawn::Zoom);
 
 	enhancedInputComponent->BindAction(MouseLeftButtonClickAction, ETriggerEvent::Triggered, this, &ACameraPawn::OnTileClick);
-
-
+	enhancedInputComponent->BindAction(MouseLeftButtonDoubleClickAction, ETriggerEvent::Triggered, this, &ACameraPawn::OnDoubleClick);
 }
 

@@ -28,16 +28,6 @@ public:
 	// Sets default values for this pawn's properties
 	ABazeZeppelinPawn();
 
-protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
-
-	void MoveForward();
-	void Rotate(const FInputActionValue& inputActionValue);
-	void Zoom(const FInputActionValue& inputActionValue);
-	void OnTileClick();
-
-public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
@@ -47,6 +37,17 @@ public:
 	virtual void OnSelected() override;
 	virtual void OnDeselected() override;
 
+	void SetPointToMove(FVector2D pointToMove);
+
+protected:
+	// Called when the game starts or when spawned
+	virtual void BeginPlay() override;
+
+	void Move(float DeltaTime);
+	void MoveForward();
+	void Rotate(const FInputActionValue& inputActionValue);
+	void Zoom(const FInputActionValue& inputActionValue);
+	void OnTileClick();
 
 protected:
 	USceneComponent* rootComponent;
@@ -96,4 +97,6 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Zoom")
 	float deltaArmLength = 50;
 
+	bool shouldMove = false;
+	FVector mPointToMove;
 };

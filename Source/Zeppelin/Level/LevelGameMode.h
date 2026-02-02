@@ -8,6 +8,7 @@
 
 
 class ISelectableInterface;
+class ABazeZeppelinPawn;
 
 /**
  * 
@@ -22,8 +23,14 @@ public:
 
 	void SetSelectedObject(ISelectableInterface* newObject);
 	ISelectableInterface* GetSelectedObject() const;
+	void TryMoveToTile(FVector2D pointToMove);
 	
+protected:
+	// Called when the game starts or when spawned
+	virtual void BeginPlay() override;
 
 protected:
 	ISelectableInterface* mSelectedObject;
+
+	ABazeZeppelinPawn* mZepellin;
 };

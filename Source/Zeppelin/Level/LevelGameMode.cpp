@@ -5,6 +5,7 @@
 
 #include "Kismet/GameplayStatics.h"
 
+#include "../Zeppelin/BazeZeppelinPawn.h"
 #include "../Interfaces/SelectableInterface.h"
 
 ALevelGameMode* ALevelGameMode::GetGameModeForActor(AActor* actor)
@@ -44,4 +45,29 @@ void ALevelGameMode::SetSelectedObject(ISelectableInterface* newObject)
 ISelectableInterface* ALevelGameMode::GetSelectedObject() const
 {
 	return mSelectedObject;
+}
+
+void ALevelGameMode::TryMoveToTile(FVector2D pointToMove)
+{
+	if (!mSelectedObject) {
+		return;
+	}
+
+	ABazeZeppelinPawn* zepellin = Cast<ABazeZeppelinPawn>(mSelectedObject);
+	if (!zepellin) {
+		return;
+	}
+
+	zepellin->SetPointToMove(pointToMove);
+}
+
+void ALevelGameMode::BeginPlay()
+{
+	Super::BeginPlay();
+
+	AActor* actor = UGameplayStatics::GetActorOfClass(GetWorld(), ABazeZeppelinPawn::StaticClass());
+	mZepellin = Cast<ABazeZeppelinPawn>(actor);
+	if (!mZepellin) {
+		//TODO Error!
+	}
 }

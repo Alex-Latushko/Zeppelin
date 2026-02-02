@@ -43,6 +43,21 @@ ABazeZeppelinPawn::ABazeZeppelinPawn()
 	cameraComponent->SetupAttachment(springArmComponent);
 }
 
+void ABazeZeppelinPawn::SetPointToMove(FVector2D pointToMove)
+{
+	const FVector currentLocation = GetActorLocation();
+	mPointToMove = FVector{ pointToMove.X, pointToMove.Y, currentLocation.Z};
+	if (currentLocation.Equals(mPointToMove)) {
+		return;
+	}
+
+	shouldMove = true;
+
+	FVector lockAtVector = mPointToMove - currentLocation;
+	FRotator lockAtRotation = FRotator(0.0, lockAtVector.Rotation().Yaw, 0.0);
+	SetActorRotation(lockAtRotation);
+}
+
 // Called when the game starts or when spawned
 void ABazeZeppelinPawn::BeginPlay()
 {
@@ -70,6 +85,21 @@ void ABazeZeppelinPawn::BeginPlay()
 	}
 
 	subsystem->AddMappingContext(inputMappingContext, 0);
+}
+
+void ABazeZeppelinPawn::Move(float DeltaTime)
+{
+	const FVector currentLocation = GetActorLocation();
+	if (currentLocation.Equals(mPointToMove)) {
+		shouldMove = false;
+		return;
+	}
+
+	const FVector newLocation = FMath::VInterpConstantTo(currentLocation, mPointToMove, DeltaTime, movementSpeed);
+	SetActorLocation(newLocation);
+
+	FRotator deltaTailRotation = FRotator(movementSpeed * DeltaTime * 10, 0, 0);
+	tailMesh->AddLocalRotation(deltaTailRotation);
 }
 
 void ABazeZeppelinPawn::MoveForward()
@@ -142,6 +172,9 @@ void ABazeZeppelinPawn::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (shouldMove) {
+		Move(DeltaTime);
+	}
 }
 
 // Called to bind functionality to input

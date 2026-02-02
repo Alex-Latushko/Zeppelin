@@ -30,6 +30,7 @@ protected:
 	void MoveRight(const FInputActionValue& inputActionValue);
 	void Zoom(const FInputActionValue& inputActionValue);
 	void OnTileClick();
+	void OnDoubleClick();
 
 public:
 	// Called every frame
@@ -61,6 +62,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* MouseLeftButtonClickAction;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* MouseLeftButtonDoubleClickAction;
 
 	UPROPERTY(EditAnywhere)
 	float movementSpeed = 200;
