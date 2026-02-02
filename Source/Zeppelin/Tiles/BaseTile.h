@@ -5,8 +5,6 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 
-#include "../Interfaces/SelectableInterface.h"
-
 #include "BaseTile.generated.h"
 
 class UStaticMeshComponent;
@@ -34,16 +32,13 @@ enum class EBiomType : uint8
 };
 
 UCLASS()
-class ZEPPELIN_API ABaseTile : public AActor, public ISelectableInterface
+class ZEPPELIN_API ABaseTile : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
 	ABaseTile();
-
-	virtual void OnSelected() override;
-	virtual void OnDeselected() override;
 
 public:
 	UPROPERTY(VisibleAnywhere);
