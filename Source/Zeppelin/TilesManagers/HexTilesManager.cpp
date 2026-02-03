@@ -61,6 +61,17 @@ void AHexTilesManager::Restart() {
 			tileToSpawn->mIndexes = FIntPoint{ h, w };
 
 			mTiles[h][w] = tileToSpawn;
+
+#if WITH_EDITOR
+			if (tileToSpawn)
+			{
+				tileToSpawn->SetActorLabel(FString::Printf(TEXT("Hex_%d_%d"), h, w));
+				tileToSpawn->AttachToActor(
+					this,
+					FAttachmentTransformRules::KeepWorldTransform
+				);
+			}
+#endif
 		}
 
 		isNeedOffset = !static_cast<bool>(isNeedOffset);
