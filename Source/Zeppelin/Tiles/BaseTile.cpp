@@ -5,6 +5,15 @@
 #include <Components/StaticMeshComponent.h>
 #include <Components/SceneComponent.h>
 
+FIntPoint ABaseTile::GetIndexesById(int id)
+{
+	FIntPoint result;
+	result.X = id / 1000;
+	result.Y = id - result.X * 1000;
+
+	return FIntPoint();
+}
+
 // Sets default values
 ABaseTile::ABaseTile()
 {
@@ -13,4 +22,21 @@ ABaseTile::ABaseTile()
 
 	mMesh->SetupAttachment(RootComponent);
 
+}
+
+void ABaseTile::SetIndexes(int x, int y)
+{
+	mIndexes.X = x;
+	mIndexes.Y = y;
+	mId = x * 1000 + y;
+}
+
+FIntPoint ABaseTile::GetIndexes() const
+{
+	return mIndexes;
+}
+
+int ABaseTile::GetId()
+{
+	return mId;
 }

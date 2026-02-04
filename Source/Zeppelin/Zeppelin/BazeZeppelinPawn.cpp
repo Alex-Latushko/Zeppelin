@@ -184,7 +184,7 @@ void ABazeZeppelinPawn::OnTileClick()
 		return;
 	}
 
-	UE_LOG(LogTemp, Display, TEXT("Clicked on Tile: {%d, %d}"), tileClicked->mIndexes.X, tileClicked->mIndexes.Y);
+	UE_LOG(LogTemp, Display, TEXT("Clicked on Tile: {%d, %d}"), tileClicked->GetIndexes().X, tileClicked->GetIndexes().Y);
 }
 
 

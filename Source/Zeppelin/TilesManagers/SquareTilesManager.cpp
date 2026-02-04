@@ -51,7 +51,7 @@ void ASquareTilesManager::DrawMap() {
 			tileTypeToSpawn = CellTypeToTileType(mainMap[h][w]);
 			const float wPos = w * horizontalStep;
 			ASquareTile* tileToSpawn = GetWorld()->SpawnActor<ASquareTile>(tileTypeToSpawn, FVector(wPos, hPos, 0), FRotator::ZeroRotator);
-			tileToSpawn->mIndexes = FIntPoint{ h, w };
+			tileToSpawn->SetIndexes(h, w);
 
 			mTiles[h][w] = tileToSpawn;
 		}

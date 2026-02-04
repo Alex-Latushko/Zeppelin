@@ -58,7 +58,7 @@ void AHexTilesManager::Restart() {
 
 			const float wPos = rowOffset * isNeedOffset + w * horizontalStep;
 			ABaseTile* tileToSpawn = GetWorld()->SpawnActor<AHexTile>(tileTypeToSpawn, FVector(wPos, hPos, 0), FRotator::ZeroRotator);
-			tileToSpawn->mIndexes = FIntPoint{ h, w };
+			tileToSpawn->SetIndexes(h, w);
 
 			mTiles[h][w] = tileToSpawn;
 

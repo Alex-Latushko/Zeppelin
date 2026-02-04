@@ -37,12 +37,15 @@ class ZEPPELIN_API ABaseTile : public AActor
 	GENERATED_BODY()
 	
 public:	
+	static FIntPoint GetIndexesById(int id);
+
 	// Sets default values for this actor's properties
 	ABaseTile();
 
-public:
-	UPROPERTY(VisibleAnywhere);
-	FIntPoint mIndexes = { 0, 0 };
+	void SetIndexes(int x, int y);
+	FIntPoint GetIndexes() const;
+
+	int GetId();
 
 protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Tile")
@@ -53,4 +56,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Tile")
 	EBiomType mBiomType = EBiomType::INVALID;
+
+	int mId;
+
+	UPROPERTY(VisibleAnywhere);
+	FIntPoint mIndexes = { 0, 0 };
 };
