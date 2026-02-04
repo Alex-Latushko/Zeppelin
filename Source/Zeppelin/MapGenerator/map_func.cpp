@@ -9,7 +9,6 @@ void water_serapation(Map& map, Map_settings* settings);
 void water_frame(Map& map, Map_settings* settings);
 Cell* set_area(Cell* c, char t);
 
-
 Map_settings::Map_settings(int h, int w): height(h), width(w){
     calc_main_size();
 };
@@ -56,29 +55,29 @@ std::vector<std::string>& Map_settings::get_str_map(){
 
 
 Grassland::Grassland(){
-    set_type('G');
+    set_type(SimpleTileTypes::Grassland);
     set_color_t("\x1b[32m"); //green
 }
 
 Desert::Desert(){
-    set_type('D');
+    set_type(SimpleTileTypes::Desert);
     set_color_t("\x1b[33m"); //yellow
 }
 
 
 Forest::Forest(){
-    set_type('F');
+    set_type(SimpleTileTypes::Forest);
     set_color_t("\x1b[31m"); //red
 }
 
 
-Mountains::Mountains(){
-    set_type('H');
+Mountain::Mountain(){
+    set_type(SimpleTileTypes::Mountain);
     set_color_t("\x1b[35m"); // purpure
 }
 
 Swamp::Swamp(){
-    set_type('S');
+    set_type(SimpleTileTypes::Swamp);
     set_color_t("\x1b[30m"); // black
 }
 
@@ -241,7 +240,7 @@ void mountain_chains(Map& map, Map_settings* settings){
 void mountain_chain_down(Map& map, Map_settings* settings, int h, int w){
 
     delete map[h][w];
-    map[h][w] = new Mountains;
+    map[h][w] = new Mountain;
 
     while (rand() % settings->get_main_size() <= settings->get_main_size() - 2){
         int dir = rand() % 4;
@@ -260,7 +259,7 @@ void mountain_chain_down(Map& map, Map_settings* settings, int h, int w){
                 break;
         }
         delete map[h][w];
-        map[h][w] = new Mountains;
+        map[h][w] = new Mountain;
     }
 }
 
@@ -416,15 +415,15 @@ void map_actualize_str_map(Map& map, Map_settings* settings){
 Cell* set_area(Cell* c, char t){
     delete c;
     switch (t){
-        case 'G': c = new Grassland;
+    case SimpleTileTypes::Grassland: c = new Grassland;
               break;
-        case 'D': c = new Desert;
+    case SimpleTileTypes::Desert: c = new Desert;
               break;
-        case 'F': c = new Forest;
+    case SimpleTileTypes::Forest: c = new Forest;
               break;
-        case 'H': c = new Mountains;
+    case SimpleTileTypes::Mountain: c = new Mountain;
               break;
-        case 'S': c = new Swamp;
+    case SimpleTileTypes::Swamp: c = new Swamp;
               break;
         default : c = new Cell;
               break;

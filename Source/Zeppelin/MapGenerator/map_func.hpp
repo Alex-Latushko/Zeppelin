@@ -8,14 +8,27 @@
 #include <vector>
 #include <algorithm>
 
-enum class cellTypes {GRASSLAND = 0, DESERT, FOREST, MOUNTAINS, SWAMP, WATER, CLOUDS, BIOMS_NUMBER};
+enum class cellTypes {GRASSLAND = 0, DESERT, FOREST, MOUNTAIN, SWAMP, WATER, CLOUDS, BIOMS_NUMBER};
+
+namespace SimpleTileTypes {
+    const char Grassland = 'G';
+    const char Desert = 'D';
+    const char Forest = 'F';
+    const char Mountain = 'M';
+    const char Swamp = 'S';
+    const char Water = 'W';
+};
 
 class Map_settings{
 private:
     int height;
     int width;
     int main_size;
-    std::vector<char> areas{'G', 'D', 'F', 'H'};
+    std::vector<char> areas{ 
+        SimpleTileTypes::Grassland,
+        SimpleTileTypes::Desert,
+        SimpleTileTypes::Forest,
+        SimpleTileTypes::Mountain};
     void calc_main_size();
     std::vector<std::string> str_map;
 public:
@@ -70,9 +83,9 @@ class Forest:public Cell{
     Forest ();
 };
 
-class Mountains:public Cell{
+class Mountain:public Cell{
     public:
-    Mountains();
+    Mountain();
 };
 
 class Swamp:public Cell{
