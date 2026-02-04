@@ -22,6 +22,11 @@ struct FInputActionValue;
 
 class ABaseTile;
 
+struct LocationToMove {
+	FVector pointToMove;
+	int tileIdToMove;
+};
+
 UCLASS()
 class ZEPPELIN_API ABazeZeppelinPawn : public APawn, public ISelectableInterface
 {
@@ -40,9 +45,10 @@ public:
 	virtual void OnSelected() override;
 	virtual void OnDeselected() override;
 
-	void AddPointToMove(FVector2D pointToMove);
-	void SetPointToMove(FVector pointToMove);
+	void AddPointToMove(FVector2D pointToMove, int tileId);
+	void SetPointToMove(LocationToMove locationToMove);
 	int GetMovementForTerrain(ETerrainType terrainType) const;
+	int GetCurrentTileId() const;
 
 protected:
 	// Called when the game starts or when spawned
@@ -107,6 +113,7 @@ protected:
 
 	float mZCoordinate = 0;
 	bool shouldMove = false;
-	FVector mPointToMove;
-	std::queue<FVector> mPointsToMove;
+
+	LocationToMove mLocationToMove;
+	std::queue<LocationToMove> mPointsToMove;
 };

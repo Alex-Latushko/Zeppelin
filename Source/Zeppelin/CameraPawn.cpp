@@ -161,8 +161,7 @@ void ACameraPawn::OnDoubleClick()
 		return;
 	}
 
-	FVector locationToMove = clickedTile->GetActorLocation();
-	gameMode->TryMoveToTile({ locationToMove.X, locationToMove.Y });
+	gameMode->TryMoveToTile(clickedTile);
 }
 
 

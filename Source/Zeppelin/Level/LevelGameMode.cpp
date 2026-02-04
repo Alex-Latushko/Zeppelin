@@ -5,8 +5,9 @@
 
 #include "Kismet/GameplayStatics.h"
 
-#include "../Zeppelin/BazeZeppelinPawn.h"
-#include "../Interfaces/SelectableInterface.h"
+#include "Zeppelin/BazeZeppelinPawn.h"
+#include "Interfaces/SelectableInterface.h"
+#include "Tiles/BaseTile.h"
 
 ALevelGameMode* ALevelGameMode::GetGameModeForActor(AActor* actor)
 {
@@ -47,8 +48,12 @@ ISelectableInterface* ALevelGameMode::GetSelectedObject() const
 	return mSelectedObject;
 }
 
-void ALevelGameMode::TryMoveToTile(FVector2D pointToMove)
+void ALevelGameMode::TryMoveToTile(ABaseTile* tile)
 {
+	if (!tile) {
+		return;
+	}
+	
 	if (!mSelectedObject) {
 		return;
 	}
@@ -58,7 +63,7 @@ void ALevelGameMode::TryMoveToTile(FVector2D pointToMove)
 		return;
 	}
 
-	zepellin->AddPointToMove(pointToMove);
+	zepellin->AddPointToMove({tile->GetActorLocation().X, tile->GetActorLocation().Y}, tile->GetId());
 }
 
 void ALevelGameMode::BeginPlay()

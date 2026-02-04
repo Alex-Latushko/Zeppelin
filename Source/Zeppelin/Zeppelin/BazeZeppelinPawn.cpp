@@ -43,23 +43,24 @@ ABazeZeppelinPawn::ABazeZeppelinPawn()
 	cameraComponent->SetupAttachment(springArmComponent);
 }
 
-void ABazeZeppelinPawn::AddPointToMove(FVector2D pointToMove)
+void ABazeZeppelinPawn::AddPointToMove(FVector2D pointToMove, int tileId)
 {
 	FVector newPointToMove = FVector{ pointToMove.X, pointToMove.Y, mZCoordinate };
-	mPointsToMove.push(newPointToMove);
+	mPointsToMove.push({ newPointToMove, tileId });
 
 	shouldMove = true;
 }
 
-void ABazeZeppelinPawn::SetPointToMove(FVector pointToMove)
+void ABazeZeppelinPawn::SetPointToMove(LocationToMove locationToMove)
 {
 	const FVector currentLocation = GetActorLocation();
-	mPointToMove = pointToMove;
-	if (currentLocation.Equals(mPointToMove)) {
+	mLocationToMove.pointToMove = locationToMove.pointToMove;
+	mLocationToMove.tileIdToMove = locationToMove.tileIdToMove;
+	if (currentLocation.Equals(mLocationToMove.pointToMove)) {
 		return;
 	}
 
-	FVector lockAtVector = mPointToMove - currentLocation;
+	FVector lockAtVector = mLocationToMove.pointToMove - currentLocation;
 	FRotator lockAtRotation = FRotator(0.0, lockAtVector.Rotation().Yaw, 0.0);
 	SetActorRotation(lockAtRotation);
 }
@@ -69,12 +70,18 @@ int ABazeZeppelinPawn::GetMovementForTerrain(ETerrainType terrainType) const
 	return mMovementPerTerrain[terrainType];
 }
 
+int ABazeZeppelinPawn::GetCurrentTileId() const
+{
+	return mLocationToMove.tileIdToMove;
+}
+
 // Called when the game starts or when spawned
 void ABazeZeppelinPawn::BeginPlay()
 {
 	Super::BeginPlay();
 
-	mPointToMove = GetActorLocation();
+
+	mLocationToMove.pointToMove = GetActorLocation();
 	mZCoordinate = GetActorLocation().Z;
 
 	APlayerController* playerController = Cast<APlayerController>(Controller);
@@ -104,7 +111,7 @@ void ABazeZeppelinPawn::BeginPlay()
 void ABazeZeppelinPawn::Move(float DeltaTime)
 {
 	const FVector currentLocation = GetActorLocation();
-	if (currentLocation.Equals(mPointToMove)) {
+	if (currentLocation.Equals(mLocationToMove.pointToMove)) {
 		if (mPointsToMove.empty()) {
 			shouldMove = false;
 			return;
@@ -114,9 +121,9 @@ void ABazeZeppelinPawn::Move(float DeltaTime)
 		mPointsToMove.pop();
 	}
 
-	DrawDebugSphere(GetWorld(), mPointToMove, 20, 32, FColor::Red, false);
+	DrawDebugSphere(GetWorld(), mLocationToMove.pointToMove, 20, 32, FColor::Red, false);
 
-	const FVector newLocation = FMath::VInterpConstantTo(currentLocation, mPointToMove, DeltaTime, movementSpeed);
+	const FVector newLocation = FMath::VInterpConstantTo(currentLocation, mLocationToMove.pointToMove, DeltaTime, movementSpeed);
 	SetActorLocation(newLocation);
 
 	FRotator deltaTailRotation = FRotator(movementSpeed * DeltaTime * 10, 0, 0);
