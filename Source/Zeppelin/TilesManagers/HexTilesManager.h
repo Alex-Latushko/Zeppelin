@@ -8,6 +8,7 @@
 #include "BaseTilesManager.h"
 #include "../MapGenerator/map_func.hpp"
 #include "../Tiles/HexTile.h"
+#include "TerrainType.h"
 
 #include "HexTilesManager.generated.h"
 
@@ -45,23 +46,8 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "HexGrid|MapProperty")
 	float mWaterProbability;
 
-	UPROPERTY(EditAnywhere, Category = "HexGrid|HexTypes")
-	TSubclassOf<AHexTile> mGrasslandTileType;
-
-	UPROPERTY(EditAnywhere, Category = "HexGrid|HexTypes")
-	TSubclassOf<AHexTile> mDesertTileType;
-
-	UPROPERTY(EditAnywhere, Category = "HexGrid|HexTypes")
-	TSubclassOf<AHexTile> mForestTileType;
-
-	UPROPERTY(EditAnywhere, Category = "HexGrid|HexTypes")
-	TSubclassOf<AHexTile> mMountainsTileType;
-
-	UPROPERTY(EditAnywhere, Category = "HexGrid|HexTypes")
-	TSubclassOf<AHexTile> mSwampTileType;
-
-	UPROPERTY(EditAnywhere, Category = "HexGrid|HexTypes")
-	TSubclassOf<AHexTile> mWaterTileType;
+	UPROPERTY(EditAnywhere, Category = "HexGrid")
+	TMap<ETerrainType, TSubclassOf<AHexTile>> mHexTypes;
 
 	Map _map;
 	Map_settings _mapSettings;

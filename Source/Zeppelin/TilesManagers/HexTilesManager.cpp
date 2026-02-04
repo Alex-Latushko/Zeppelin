@@ -90,17 +90,17 @@ FVector AHexTilesManager::GetViewpoint() const{
 
 TSubclassOf<AHexTile> AHexTilesManager::MapTypeToTileType(char mapType) const {
 	switch (mapType) {
-	case SimpleTileTypes::Grassland: return mGrasslandTileType;
+	case SimpleTileTypes::Grassland: return mHexTypes[ETerrainType::Grassland];
 		break;
-	case SimpleTileTypes::Desert: return mDesertTileType;
+	case SimpleTileTypes::Desert: return mHexTypes[ETerrainType::Desert];
 		break;
-	case SimpleTileTypes::Forest: return mForestTileType;
+	case SimpleTileTypes::Forest: return mHexTypes[ETerrainType::Forest];
 		break;
-	case SimpleTileTypes::Mountain: return mMountainsTileType;
+	case SimpleTileTypes::Mountain: return mHexTypes[ETerrainType::Mountain];
 		break;
-	case SimpleTileTypes::Swamp: return mSwampTileType;
+	case SimpleTileTypes::Swamp: return mHexTypes[ETerrainType::Swamp];
 		break;
-	default: return mWaterTileType;
+	default: return mHexTypes[ETerrainType::Water];
 		break;
 	}
 
