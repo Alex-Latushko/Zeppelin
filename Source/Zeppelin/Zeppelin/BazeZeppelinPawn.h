@@ -7,6 +7,8 @@
 
 #include "../Interfaces/SelectableInterface.h"
 
+#include <queue>
+
 #include "BazeZeppelinPawn.generated.h"
 
 class USpringArmComponent;
@@ -37,7 +39,8 @@ public:
 	virtual void OnSelected() override;
 	virtual void OnDeselected() override;
 
-	void SetPointToMove(FVector2D pointToMove);
+	void AddPointToMove(FVector2D pointToMove);
+	void SetPointToMove(FVector pointToMove);
 
 protected:
 	// Called when the game starts or when spawned
@@ -97,6 +100,8 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Zoom")
 	float deltaArmLength = 50;
 
+	float mZCoordinate = 0;
 	bool shouldMove = false;
 	FVector mPointToMove;
+	std::queue<FVector> mPointsToMove;
 };

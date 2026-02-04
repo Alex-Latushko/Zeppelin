@@ -58,7 +58,7 @@ void ALevelGameMode::TryMoveToTile(FVector2D pointToMove)
 		return;
 	}
 
-	zepellin->SetPointToMove(pointToMove);
+	zepellin->AddPointToMove(pointToMove);
 }
 
 void ALevelGameMode::BeginPlay()

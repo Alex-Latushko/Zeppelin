@@ -43,15 +43,21 @@ ABazeZeppelinPawn::ABazeZeppelinPawn()
 	cameraComponent->SetupAttachment(springArmComponent);
 }
 
-void ABazeZeppelinPawn::SetPointToMove(FVector2D pointToMove)
+void ABazeZeppelinPawn::AddPointToMove(FVector2D pointToMove)
+{
+	FVector newPointToMove = FVector{ pointToMove.X, pointToMove.Y, mZCoordinate };
+	mPointsToMove.push(newPointToMove);
+
+	shouldMove = true;
+}
+
+void ABazeZeppelinPawn::SetPointToMove(FVector pointToMove)
 {
 	const FVector currentLocation = GetActorLocation();
-	mPointToMove = FVector{ pointToMove.X, pointToMove.Y, currentLocation.Z};
+	mPointToMove = pointToMove;
 	if (currentLocation.Equals(mPointToMove)) {
 		return;
 	}
-
-	shouldMove = true;
 
 	FVector lockAtVector = mPointToMove - currentLocation;
 	FRotator lockAtRotation = FRotator(0.0, lockAtVector.Rotation().Yaw, 0.0);
@@ -62,6 +68,9 @@ void ABazeZeppelinPawn::SetPointToMove(FVector2D pointToMove)
 void ABazeZeppelinPawn::BeginPlay()
 {
 	Super::BeginPlay();
+
+	mPointToMove = GetActorLocation();
+	mZCoordinate = GetActorLocation().Z;
 
 	APlayerController* playerController = Cast<APlayerController>(Controller);
 	if (!playerController) {
@@ -91,9 +100,16 @@ void ABazeZeppelinPawn::Move(float DeltaTime)
 {
 	const FVector currentLocation = GetActorLocation();
 	if (currentLocation.Equals(mPointToMove)) {
-		shouldMove = false;
-		return;
+		if (mPointsToMove.empty()) {
+			shouldMove = false;
+			return;
+		}
+		
+		SetPointToMove(mPointsToMove.front());
+		mPointsToMove.pop();
 	}
+
+	DrawDebugSphere(GetWorld(), mPointToMove, 20, 32, FColor::Red, false);
 
 	const FVector newLocation = FMath::VInterpConstantTo(currentLocation, mPointToMove, DeltaTime, movementSpeed);
 	SetActorLocation(newLocation);
