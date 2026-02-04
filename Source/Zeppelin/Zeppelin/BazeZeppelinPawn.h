@@ -6,6 +6,7 @@
 #include "GameFramework/Pawn.h"
 
 #include "../Interfaces/SelectableInterface.h"
+#include "TilesManagers/TerrainType.h"
 
 #include <queue>
 
@@ -41,6 +42,7 @@ public:
 
 	void AddPointToMove(FVector2D pointToMove);
 	void SetPointToMove(FVector pointToMove);
+	int GetMovementForTerrain(ETerrainType terrainType) const;
 
 protected:
 	// Called when the game starts or when spawned
@@ -99,6 +101,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Zoom")
 	float deltaArmLength = 50;
+
+	UPROPERTY(EditAnywhere)
+	TMap<ETerrainType, int> mMovementPerTerrain;
 
 	float mZCoordinate = 0;
 	bool shouldMove = false;

@@ -64,6 +64,11 @@ void ABazeZeppelinPawn::SetPointToMove(FVector pointToMove)
 	SetActorRotation(lockAtRotation);
 }
 
+int ABazeZeppelinPawn::GetMovementForTerrain(ETerrainType terrainType) const
+{
+	return mMovementPerTerrain[terrainType];
+}
+
 // Called when the game starts or when spawned
 void ABazeZeppelinPawn::BeginPlay()
 {
