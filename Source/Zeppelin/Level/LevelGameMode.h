@@ -4,12 +4,16 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+
+#include "Level/TileMap.h"
+
 #include "LevelGameMode.generated.h"
 
 
 class ISelectableInterface;
 class ABazeZeppelinPawn;
 class ABaseTile;
+class AHexTilesManager;
 
 /**
  * 
@@ -25,13 +29,20 @@ public:
 	void SetSelectedObject(ISelectableInterface* newObject);
 	ISelectableInterface* GetSelectedObject() const;
 	void TryMoveToTile(ABaseTile* tile);
+	const TileMap& GetTileMap() const;
 	
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	void GenerateMap();
 
 protected:
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<AHexTilesManager> mHexTilesManagerType;
+
 	ISelectableInterface* mSelectedObject;
 
 	ABazeZeppelinPawn* mZepellin;
+
+	TileMap mTileMap;
 };

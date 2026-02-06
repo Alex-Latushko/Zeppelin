@@ -11,10 +11,12 @@
 UENUM(BlueprintType)
 enum class ETerrainType : uint8
 {
+	Invalid,
 	Grassland,
 	Desert,
 	Forest,
 	Mountain,
 	Swamp,
-	Water
+	Water,
+	Max UMETA(Hidden)
 };

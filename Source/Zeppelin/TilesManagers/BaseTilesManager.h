@@ -7,6 +7,8 @@
 #include "../Tiles/BaseTile.h"
 #include "BaseTilesManager.generated.h"
 
+class TileMap;
+
 UCLASS()
 class ZEPPELIN_API ABaseTilesManager : public AActor
 {
@@ -28,6 +30,8 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	virtual void LoadMap();
+
+	virtual void GenerateMap(TileMap& tileMap);
 
 protected:
 	// Called when the game starts or when spawned

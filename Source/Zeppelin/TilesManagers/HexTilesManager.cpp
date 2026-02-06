@@ -2,6 +2,7 @@
 
 
 #include "HexTilesManager.h"
+#include "Level/TileMap.h"
 
 // Sets default values
 AHexTilesManager::AHexTilesManager()
@@ -14,17 +15,35 @@ void AHexTilesManager::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// _mapSettings.set_width(mGridWidth); // amount of elements in the inner vector
+	// _mapSettings.set_height(mGridHeight); //amount of vectors
+
+	//Restart();
+}
+
+void AHexTilesManager::Restart() {
+
+}
+
+FVector AHexTilesManager::GetViewpoint() const{
+	FVector result;
+
+	result.X = 85 * mGridWidth;
+	result.Y = -50 * mGridWidth;
+	result.Z = 70 * mGridWidth;
+
+	return result;
+}
+
+void AHexTilesManager::GenerateMap(TileMap& tileMap)
+{
 	if (!mEnable) {
 		return;
 	}
 
-	_mapSettings.set_width(mGridWidth); // кол-во элементов во внутреннем векторе
-	_mapSettings.set_height(mGridHeight); //кол-во векторов
+	_mapSettings.set_width(mGridWidth); // amount of elements in the inner vector
+	_mapSettings.set_height(mGridHeight); //amount of vectors
 
-	Restart();
-}
-
-void AHexTilesManager::Restart() {
 	map_reset(_map, &_mapSettings);
 	map_gen(_map, &_mapSettings);
 
@@ -41,6 +60,8 @@ void AHexTilesManager::Restart() {
 	{
 		column.SetNumZeroed(mGridWidth);
 	}
+
+	PrepareMap(tileMap);
 
 	float horizontalStep = 0.5 * mTileMainSize * sqrt(3);;
 	float verticalStep = 0.75 * mTileMainSize;
@@ -61,6 +82,7 @@ void AHexTilesManager::Restart() {
 			tileToSpawn->SetIndexes(h, w);
 
 			mTiles[h][w] = tileToSpawn;
+			tileMap.SetTile(h, w, tileToSpawn);
 
 #if WITH_EDITOR
 			if (tileToSpawn)
@@ -78,16 +100,6 @@ void AHexTilesManager::Restart() {
 	}
 }
 
-FVector AHexTilesManager::GetViewpoint() const{
-	FVector result;
-
-	result.X = 85 * mGridWidth;
-	result.Y = -50 * mGridWidth;
-	result.Z = 70 * mGridWidth;
-
-	return result;
-}
-
 TSubclassOf<AHexTile> AHexTilesManager::MapTypeToTileType(char mapType) const {
 	switch (mapType) {
 	case SimpleTileTypes::Grassland: return mHexTypes[ETerrainType::Grassland];
@@ -103,7 +115,12 @@ TSubclassOf<AHexTile> AHexTilesManager::MapTypeToTileType(char mapType) const {
 	default: return mHexTypes[ETerrainType::Water];
 		break;
 	}
+}
 
+void AHexTilesManager::PrepareMap(TileMap& tileMap)
+{
+	tileMap.SetupSize(mGridHeight, mGridWidth);
+	tileMap.SetTileMainSize(mTileMainSize);
 }
 
 

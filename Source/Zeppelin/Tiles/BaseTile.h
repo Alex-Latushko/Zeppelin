@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "TilesManagers/TerrainType.h"
 
 #include "BaseTile.generated.h"
 
@@ -15,19 +16,6 @@ enum class ETileType : uint8
 	INVALID,
 	HEX,
 	SQUARE,
-	MAX UMETA(Hidden)
-};
-
-UENUM()
-enum class EBiomType : uint8
-{
-	INVALID,
-	GRASSLAND,
-	DESERT,
-	FOREST,
-	MOUNTAINS,
-	SWAMP,
-	WATER,
 	MAX UMETA(Hidden)
 };
 
@@ -46,6 +34,7 @@ public:
 	FIntPoint GetIndexes() const;
 
 	int GetId();
+	ETerrainType GetTerrainType() const;
 
 protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Tile")
@@ -55,7 +44,7 @@ protected:
 	ETileType mTileType = ETileType::INVALID;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Tile")
-	EBiomType mBiomType = EBiomType::INVALID;
+	ETerrainType mTerrainType = ETerrainType::Invalid;
 
 	int mId;
 

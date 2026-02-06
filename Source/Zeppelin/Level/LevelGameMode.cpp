@@ -8,6 +8,7 @@
 #include "Zeppelin/BazeZeppelinPawn.h"
 #include "Interfaces/SelectableInterface.h"
 #include "Tiles/BaseTile.h"
+#include "TilesManagers/HexTilesManager.h"
 
 ALevelGameMode* ALevelGameMode::GetGameModeForActor(AActor* actor)
 {
@@ -66,6 +67,11 @@ void ALevelGameMode::TryMoveToTile(ABaseTile* tile)
 	zepellin->AddPointToMove({tile->GetActorLocation().X, tile->GetActorLocation().Y}, tile->GetId());
 }
 
+const TileMap& ALevelGameMode::GetTileMap() const
+{
+	return mTileMap;
+}
+
 void ALevelGameMode::BeginPlay()
 {
 	Super::BeginPlay();
@@ -75,4 +81,12 @@ void ALevelGameMode::BeginPlay()
 	if (!mZepellin) {
 		//TODO Error!
 	}
+
+	GenerateMap();
+}
+
+void ALevelGameMode::GenerateMap()
+{
+	AHexTilesManager* hexTileManager = GetWorld()->SpawnActor<AHexTilesManager>(mHexTilesManagerType, FVector(0, 0, 0), FRotator::ZeroRotator);
+	hexTileManager->GenerateMap(mTileMap);
 }

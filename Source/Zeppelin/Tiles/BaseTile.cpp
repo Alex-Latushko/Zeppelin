@@ -40,3 +40,8 @@ int ABaseTile::GetId()
 {
 	return mId;
 }
+
+ETerrainType ABaseTile::GetTerrainType() const
+{
+	return mTerrainType;
+}

@@ -34,3 +34,7 @@ void ABaseTilesManager::LoadMap() {
 
 }
 
+void ABaseTilesManager::GenerateMap(TileMap& tileMap)
+{
+}
+

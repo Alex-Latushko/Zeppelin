@@ -33,11 +33,15 @@ public:
 	// point with a good view on the whole map
 	FVector GetViewpoint() const override;
 
+	void GenerateMap(TileMap& tileMap) override;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
 	TSubclassOf<AHexTile> MapTypeToTileType(char mapType) const;
+
+	void PrepareMap(TileMap& tileMap);
 
 protected:
 	UPROPERTY(EditAnywhere, Category = "HexGrid|Layout")
