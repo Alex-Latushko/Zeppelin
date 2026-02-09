@@ -75,6 +75,16 @@ int ABazeZeppelinPawn::GetCurrentTileId() const
 	return mLocationToMove.tileIdToMove;
 }
 
+void ABazeZeppelinPawn::SetCurrentTileId(int value)
+{
+	mLocationToMove.tileIdToMove = value;
+}
+
+bool ABazeZeppelinPawn::IsPawnMoving() const
+{
+	return shouldMove;
+}
+
 // Called when the game starts or when spawned
 void ABazeZeppelinPawn::BeginPlay()
 {

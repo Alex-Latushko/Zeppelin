@@ -49,6 +49,9 @@ public:
 	void SetPointToMove(LocationToMove locationToMove);
 	int GetMovementForTerrain(ETerrainType terrainType) const;
 	int GetCurrentTileId() const;
+	void SetCurrentTileId(int value);
+
+	bool IsPawnMoving() const;
 
 protected:
 	// Called when the game starts or when spawned

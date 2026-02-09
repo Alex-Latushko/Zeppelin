@@ -26,6 +26,7 @@ class ZEPPELIN_API ABaseTile : public AActor
 	
 public:	
 	static FIntPoint GetIndexesById(int id);
+	static int32 GetIdByIndexes(FIntPoint indexes);
 
 	// Sets default values for this actor's properties
 	ABaseTile();
@@ -33,7 +34,7 @@ public:
 	void SetIndexes(int x, int y);
 	FIntPoint GetIndexes() const;
 
-	int GetId();
+	int GetId() const;
 	ETerrainType GetTerrainType() const;
 
 protected:

@@ -11,7 +11,12 @@ FIntPoint ABaseTile::GetIndexesById(int id)
 	result.X = id / 1000;
 	result.Y = id - result.X * 1000;
 
-	return FIntPoint();
+	return result;
+}
+
+int32 ABaseTile::GetIdByIndexes(FIntPoint indexes)
+{
+	return indexes.X * 1000 + indexes.Y;
 }
 
 // Sets default values
@@ -28,7 +33,7 @@ void ABaseTile::SetIndexes(int x, int y)
 {
 	mIndexes.X = x;
 	mIndexes.Y = y;
-	mId = x * 1000 + y;
+	mId = GetIdByIndexes(mIndexes);
 }
 
 FIntPoint ABaseTile::GetIndexes() const
@@ -36,7 +41,7 @@ FIntPoint ABaseTile::GetIndexes() const
 	return mIndexes;
 }
 
-int ABaseTile::GetId()
+int ABaseTile::GetId() const
 {
 	return mId;
 }

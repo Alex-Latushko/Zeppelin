@@ -19,6 +19,8 @@ public:
 	TileMap();
 	~TileMap();
 
+	void SetIsOffsetNeededForTheFirstRow(bool value);
+
 	void SetupSize(int32 height, int32 width);
 	int32 GetHeight() const;
 	int32 GetWidth() const;
@@ -45,6 +47,7 @@ protected:
 	bool IsHeightAndWidthValid(int32 height, int32 width) const;
 
 protected:
+	bool mIsOffsetNeededForTheFirstRow;
 	int32 mHeight;
 	int32 mWidth;
 	int32 mTileMainSize = 200;

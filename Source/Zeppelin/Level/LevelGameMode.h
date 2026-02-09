@@ -2,13 +2,14 @@
 
 #pragma once
 
+#include <memory>
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 
+#include "Level/HexMapPathfinding.h"
 #include "Level/TileMap.h"
 
 #include "LevelGameMode.generated.h"
-
 
 class ISelectableInterface;
 class ABazeZeppelinPawn;
@@ -24,6 +25,11 @@ class ZEPPELIN_API ALevelGameMode : public AGameModeBase
 	GENERATED_BODY()
 
 public:
+
+	ALevelGameMode();
+	// Called every frame
+	virtual void Tick(float DeltaTime) override;
+
 	static ALevelGameMode* GetGameModeForActor(AActor* actor);
 
 	void SetSelectedObject(ISelectableInterface* newObject);
@@ -40,9 +46,14 @@ protected:
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AHexTilesManager> mHexTilesManagerType;
 
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<ABazeZeppelinPawn> mZepellinType;
+
 	ISelectableInterface* mSelectedObject;
 
 	ABazeZeppelinPawn* mZepellin;
 
 	TileMap mTileMap;
+	std::unique_ptr<HexMapPathfinding> mPathfinding;
+	std::vector<ABaseTile*> mPath;
 };

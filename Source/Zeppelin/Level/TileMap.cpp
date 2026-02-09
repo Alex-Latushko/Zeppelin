@@ -13,6 +13,11 @@ TileMap::~TileMap()
 {
 }
 
+void TileMap::SetIsOffsetNeededForTheFirstRow(bool value)
+{
+	mIsOffsetNeededForTheFirstRow = value;
+}
+
 void TileMap::SetupSize(int32 height, int32 width)
 {
 	mHeight = height;
@@ -75,10 +80,10 @@ ABaseTile* TileMap::GetTileById(int32 id) const
 
 ABaseTile* TileMap::GetTile(int32 height, int32 width) const
 {
-	if (!IsHeightAndWidthValid(height, height)) {
+	if (!IsHeightAndWidthValid(height, width)) {
 		return nullptr;
 	}
-	return mMap[height][height];
+	return mMap[height][width];
 }
 
 const SimpleMap& TileMap::GetSimpeMap() const

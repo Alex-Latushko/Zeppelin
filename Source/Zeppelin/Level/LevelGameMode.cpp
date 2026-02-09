@@ -10,6 +10,36 @@
 #include "Tiles/BaseTile.h"
 #include "TilesManagers/HexTilesManager.h"
 
+ALevelGameMode::ALevelGameMode()
+{
+	// Set this pawn to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = false;
+
+	mPath.reserve(100);
+}
+
+void ALevelGameMode::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	if (!mZepellin) {
+		return;
+	}
+
+	std::array<int32, 6> mNeighbours;
+	mPathfinding->GetNeighboursIds(mZepellin->GetCurrentTileId(), mNeighbours);
+
+	for (auto neighbour : mNeighbours) {
+		if (neighbour < 0) {
+			continue;
+		}
+
+		auto tile = mTileMap.GetTileById(neighbour);
+		UE_LOG(LogTemp, Display, TEXT("tile id: %d, index: {%d, %d}"), tile->GetId(), tile->GetIndexes().X, tile->GetIndexes().Y);
+		DrawDebugSphere(GetWorld(), tile->GetActorLocation() + FVector(0, 0, 200), 20, 32, FColor::Yellow, false);
+	}
+}
+
 ALevelGameMode* ALevelGameMode::GetGameModeForActor(AActor* actor)
 {
 	if (!actor) {
@@ -64,7 +94,24 @@ void ALevelGameMode::TryMoveToTile(ABaseTile* tile)
 		return;
 	}
 
-	zepellin->AddPointToMove({tile->GetActorLocation().X, tile->GetActorLocation().Y}, tile->GetId());
+	if (zepellin->IsPawnMoving()) {
+		return;
+	}
+
+	if (zepellin->GetMovementForTerrain(tile->GetTerrainType()) == 0) {
+		return;
+	}
+
+	if (zepellin->GetCurrentTileId() == tile->GetId()) {
+		return;
+	}
+
+	mPathfinding->FindPath(zepellin, tile, mPath);
+	std::reverse(mPath.begin(), mPath.end());
+
+	for (const auto& t : mPath) {
+		zepellin->AddPointToMove({ t->GetActorLocation().X, t->GetActorLocation().Y }, t->GetId());
+	}
 }
 
 const TileMap& ALevelGameMode::GetTileMap() const
@@ -76,13 +123,13 @@ void ALevelGameMode::BeginPlay()
 {
 	Super::BeginPlay();
 
-	AActor* actor = UGameplayStatics::GetActorOfClass(GetWorld(), ABazeZeppelinPawn::StaticClass());
-	mZepellin = Cast<ABazeZeppelinPawn>(actor);
-	if (!mZepellin) {
-		//TODO Error!
-	}
-
 	GenerateMap();
+	mPathfinding = std::make_unique<HexMapPathfinding>(mTileMap);
+
+	ABaseTile* tileToSpawnZeppelin = mTileMap.GetTile(3, 3);
+	FVector locationToSpawnZeppelin = tileToSpawnZeppelin->GetActorLocation();
+	mZepellin = GetWorld()->SpawnActor<ABazeZeppelinPawn>(mZepellinType, FVector(locationToSpawnZeppelin.X, locationToSpawnZeppelin.Y, 200), FRotator::ZeroRotator);
+	mZepellin->SetCurrentTileId(tileToSpawnZeppelin->GetId());
 }
 
 void ALevelGameMode::GenerateMap()
