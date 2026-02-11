@@ -19,21 +19,29 @@ void HexMapPathfinding::FindPath(const ABazeZeppelinPawn* fromPawn, const ABaseT
 
 	Tile pawnTile;
 	pawnTile.tileId = fromPawn->GetCurrentTileId();
-	pawnTile.distanseFromStart = 0;
-	pawnTile.distanseToAim = GetDistanceBetweenTiles(mTileMap.GetTileById(pawnTile.tileId), toTile);
-	pawnTile.totalDistance = pawnTile.distanseFromStart + pawnTile.distanseToAim;
+	pawnTile.distanceFromStart = 0;
+	pawnTile.distanceToAim = GetDistanceBetweenTiles(mTileMap.GetTileById(pawnTile.tileId), toTile);
+	pawnTile.totalDistance = pawnTile.distanceFromStart + pawnTile.distanceToAim;
 	pawnTile.idOfParentTile = -1;
-	tilesToProcess.push(pawnTile);
+	mTilesToProcess.push(pawnTile);
 
-	while (!tilesToProcess.empty()) {
-		Tile tileToProcess = tilesToProcess.top();
+	while (!mTilesToProcess.empty()) {
+		Tile tileToProcess = mTilesToProcess.top();
+
+		if ((mBestDistanceFromStart.Contains(tileToProcess.tileId)) && (mBestDistanceFromStart[tileToProcess.tileId] != tileToProcess.distanceFromStart)) {
+			mTilesToProcess.pop();
+			continue;
+		}
+
 		if (tileToProcess.tileId == toTile->GetId()) {
 			break;
 		}
 
-		tilesToProcess.pop();
+		mTilesToProcess.pop();
+
 		ProcessTile(fromPawn, toTile, tileToProcess);
-		processedTiles.insert(tileToProcess);
+		mProcessedTilesId.Add(tileToProcess.tileId);
+		mProcessedTiles.Add(tileToProcess.tileId, tileToProcess);
 	}
 
 	ConstructPath(pawnTile, path);
@@ -52,19 +60,38 @@ int32 HexMapPathfinding::GetDistanceBetweenTiles(const ABaseTile* fromTile, cons
 	const FIntPoint fromIndexes = fromTile->GetIndexes();
 	const FIntPoint toIndexes = toTile->GetIndexes();
 
-	int32 xDistance = toIndexes.X - fromIndexes.X;
-	int32 yDistance = toIndexes.Y - fromIndexes.Y;
+	return HexDistance(fromIndexes, toIndexes);
+}
 
-	return FMath::FloorToInt(FMath::Sqrt(static_cast<float>(xDistance * xDistance + yDistance * yDistance)));
+int32 HexMapPathfinding::HexDistance(const FIntPoint& a, const FIntPoint& b) const
+{
+	FIntVector ac = OffsetToCubeCoordinates(a);
+	FIntVector bc = OffsetToCubeCoordinates(b);
+
+	return FMath::Max3(
+		FMath::Abs(ac.X - bc.X),
+		FMath::Abs(ac.Y - bc.Y),
+		FMath::Abs(ac.Z - bc.Z)
+	);
+}
+
+FIntVector HexMapPathfinding::OffsetToCubeCoordinates(const FIntPoint& hex) const
+{
+	int32 x = hex.X;
+	int32 z = hex.Y - (hex.X - (hex.X & 1)) / 2;
+	int32 y = -x - z;
+	return FIntVector(x, y, z);
 }
 
 void HexMapPathfinding::ClearOldData(std::vector<ABaseTile*>& path)
 {
 	path.clear();
-	while (!tilesToProcess.empty()) {
-		tilesToProcess.pop();
+	while (!mTilesToProcess.empty()) {
+		mTilesToProcess.pop();
 	}
-	processedTiles.clear();
+	mProcessedTiles.Reset();
+	mProcessedTilesId.Reset();
+	mBestDistanceFromStart.Reset();
 }
 
 void HexMapPathfinding::ProcessTile(const ABazeZeppelinPawn* fromPawn, const ABaseTile* toTile, Tile& tileToProcess)
@@ -80,29 +107,33 @@ void HexMapPathfinding::ProcessTile(const ABazeZeppelinPawn* fromPawn, const ABa
 			continue;
 		}
 
-		auto checkId = [neighbourId](const Tile& tile) {return tile.tileId == neighbourId; };
-		if (std::find_if(processedTiles.begin(), processedTiles.end(), checkId) != processedTiles.end()) {
+		if (mProcessedTilesId.Contains(neighbourId)) {
 			continue;
 		}
 
 		Tile newTileToProcess;
 		newTileToProcess.tileId = neighbourId;
-		newTileToProcess.distanseFromStart = tileToProcess.distanseFromStart + 1;
-		newTileToProcess.distanseToAim = GetDistanceBetweenTiles(mTileMap.GetTileById(newTileToProcess.tileId), toTile);
-		newTileToProcess.totalDistance = newTileToProcess.distanseFromStart + newTileToProcess.distanseToAim;
+		newTileToProcess.distanceFromStart = tileToProcess.distanceFromStart + 1;
+		newTileToProcess.distanceToAim = GetDistanceBetweenTiles(mTileMap.GetTileById(newTileToProcess.tileId), toTile);
+		newTileToProcess.totalDistance = newTileToProcess.distanceFromStart + newTileToProcess.distanceToAim;
 		newTileToProcess.idOfParentTile = tileToProcess.tileId;
 
-		tilesToProcess.push(newTileToProcess);
+		if ((mBestDistanceFromStart.Contains(neighbourId)) && (mBestDistanceFromStart[neighbourId] <= newTileToProcess.distanceFromStart)) {
+			continue;
+		}
+		mBestDistanceFromStart.Add(neighbourId, newTileToProcess.distanceFromStart);
+
+		mTilesToProcess.push(newTileToProcess);
 	}
 }
 
 void HexMapPathfinding::ConstructPath(const Tile& pawnTile, std::vector<ABaseTile*>& path)
 {
-	if (tilesToProcess.empty()) {
+	if (mTilesToProcess.empty()) {
 		return;
 	}
 
-	Tile finalTile = tilesToProcess.top();
+	Tile finalTile = mTilesToProcess.top();
 	if (finalTile.tileId < 0) {
 		return;
 	}
@@ -114,34 +145,33 @@ void HexMapPathfinding::ConstructPath(const Tile& pawnTile, std::vector<ABaseTil
 
 	int32 nextTileId = finalTile.idOfParentTile;
 	while (true) {
-		auto checkId = [nextTileId](const Tile& tile) {return tile.tileId == nextTileId; };
-		auto nextTileIt = std::find_if(processedTiles.begin(), processedTiles.end(), checkId);
-		if (nextTileIt == processedTiles.end()) {
+		if (!mProcessedTiles.Contains(nextTileId)) {
 			ensureMsgf(
 				false,
 				TEXT("Can't find next tile with id %d amoung processed tiles!"),
 				nextTileId
 			);
-			continue;
+			break;
 		}
+		const Tile nextTile = mProcessedTiles[nextTileId];
 
-		ABaseTile* nextTile = mTileMap.GetTileById(nextTileIt->tileId);
-		if (!nextTile) {
+		ABaseTile* nextTileActor = mTileMap.GetTileById(nextTileId);
+		if (!nextTileActor) {
 			ensureMsgf(
 				false,
 				TEXT("Can't get tile with id %d!"),
-				nextTileIt->tileId
+				nextTile.tileId
 			);
-			continue;
-		}
-
-		path.push_back(nextTile);
-
-		if (nextTileIt->idOfParentTile == pawnTile.tileId) {
 			break;
 		}
 
-		nextTileId = nextTileIt->idOfParentTile;
+		path.push_back(nextTileActor);
+
+		if (nextTile.idOfParentTile == pawnTile.tileId) {
+			break;
+		}
+
+		nextTileId = nextTile.idOfParentTile;
 	}
 }
 
@@ -152,8 +182,8 @@ void HexMapPathfinding::GetNeighboursIds(int32 tileId, std::array<int32, 6>& nei
 	}
 
 	FIntPoint indexes = ABaseTile::GetIndexesById(tileId);
-	bool isEvenRow = indexes.X & 1;
-	NeighboursDifference neighboursDifference = mNeighboursDifferences[isEvenRow];
+	bool isOddRow = indexes.X & 1;
+	NeighboursDifference neighboursDifference = mNeighboursDifferences[isOddRow];
 
 	for (size_t i = 0; i < neighboursDifference.size(); ++i) {
 		FIntPoint neighbourIndexes = indexes + neighboursDifference[i];

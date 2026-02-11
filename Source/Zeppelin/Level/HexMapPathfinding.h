@@ -20,11 +20,11 @@ class ZEPPELIN_API HexMapPathfinding
 {
 private:
 	struct Tile {
-		int tileId;
-		int distanseFromStart;
-		int distanseToAim;
-		int totalDistance;
-		int idOfParentTile = -1;
+		int32 tileId;
+		int32 distanceFromStart;
+		int32 distanceToAim;
+		int32 totalDistance;
+		int32 idOfParentTile = -1;
 	};
 
 	struct TilesTotalDistanceCompare
@@ -32,14 +32,6 @@ private:
 		bool operator()(const Tile& lhs, const Tile& rhs) const
 		{
 			return lhs.totalDistance > rhs.totalDistance;
-		}
-	};
-
-	struct TilesIdCompare
-	{
-		bool operator()(const Tile& lhs, const Tile& rhs) const
-		{
-			return lhs.tileId > rhs.tileId;
 		}
 	};
 
@@ -56,10 +48,15 @@ private:
 	void ProcessTile(const ABazeZeppelinPawn* fromPawn, const ABaseTile* toTile, Tile& tileToProcess);
 	void ConstructPath(const Tile& pawnTile, std::vector<ABaseTile*>& path);
 
+	FIntVector OffsetToCubeCoordinates(const FIntPoint& hex) const;
+	int32 HexDistance(const FIntPoint& a, const FIntPoint& b) const;
+
 private:
 	std::array<int32, 6> mNeighbours;
-	std::priority_queue<Tile, std::vector<Tile>, TilesTotalDistanceCompare> tilesToProcess;
-	std::set<Tile, TilesIdCompare> processedTiles;
+	std::priority_queue<Tile, std::vector<Tile>, TilesTotalDistanceCompare> mTilesToProcess;
+	TMap<int32, int32> mBestDistanceFromStart;
+	TSet<int32> mProcessedTilesId;
+	TMap<int32, Tile> mProcessedTiles;
 	const TileMap& mTileMap;
 
 	// https://www.redblobgames.com/grids/hexagons/
