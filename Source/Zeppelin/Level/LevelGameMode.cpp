@@ -4,6 +4,7 @@
 #include "LevelGameMode.h"
 
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
 
 #include "Zeppelin/BazeZeppelinPawn.h"
 #include "Interfaces/SelectableInterface.h"
@@ -104,6 +105,10 @@ void ALevelGameMode::TryMoveToTile(ABaseTile* tile)
 
 	if (zepellin->GetCurrentTileId() == tile->GetId()) {
 		return;
+	}
+
+	if (mMoveToTileParticles) {
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), mMoveToTileParticles, tile->GetActorLocation() + FVector(0, 0, 100), FRotator::ZeroRotator);
 	}
 
 	mPathfinding->FindPath(zepellin, tile, mPath);

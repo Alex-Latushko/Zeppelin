@@ -16,6 +16,8 @@ class ABazeZeppelinPawn;
 class ABaseTile;
 class AHexTilesManager;
 
+class UNiagaraSystem;
+
 /**
  * 
  */
@@ -48,6 +50,9 @@ protected:
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<ABazeZeppelinPawn> mZepellinType;
+
+	UPROPERTY(EditAnywhere)
+	UNiagaraSystem* mMoveToTileParticles;
 
 	ISelectableInterface* mSelectedObject;
 
