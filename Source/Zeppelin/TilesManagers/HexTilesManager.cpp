@@ -28,9 +28,9 @@ void AHexTilesManager::Restart() {
 FVector AHexTilesManager::GetViewpoint() const{
 	FVector result;
 
-	result.X = 85 * mGridWidth;
-	result.Y = -50 * mGridWidth;
-	result.Z = 70 * mGridWidth;
+	result.X = 10 * mGridWidth;
+	result.Y = 60 * mGridWidth;
+	result.Z = 12 * mGridWidth;
 
 	return result;
 }

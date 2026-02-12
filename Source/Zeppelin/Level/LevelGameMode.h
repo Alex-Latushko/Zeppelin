@@ -38,6 +38,8 @@ public:
 	ISelectableInterface* GetSelectedObject() const;
 	void TryMoveToTile(ABaseTile* tile);
 	const TileMap& GetTileMap() const;
+
+	FVector GetStartPositionForPlayer() const;
 	
 protected:
 	// Called when the game starts or when spawned
@@ -61,4 +63,6 @@ protected:
 	TileMap mTileMap;
 	std::unique_ptr<HexMapPathfinding> mPathfinding;
 	std::vector<ABaseTile*> mPath;
+
+	FVector mStartPositionForPlayer;
 };

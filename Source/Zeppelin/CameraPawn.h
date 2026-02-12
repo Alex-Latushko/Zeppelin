@@ -31,6 +31,7 @@ protected:
 	void Zoom(const FInputActionValue& inputActionValue);
 	void OnTileClick();
 	void OnDoubleClick();
+	void SetStartPosition();
 
 public:
 	// Called every frame

@@ -61,6 +61,8 @@ void ACameraPawn::BeginPlay()
 	}
 
 	subsystem->AddMappingContext(inputMappingContext, 0);
+
+	SetStartPosition();
 }
 
 void ACameraPawn::MoveForward(const FInputActionValue& inputActionValue)
@@ -162,6 +164,16 @@ void ACameraPawn::OnDoubleClick()
 	}
 
 	gameMode->TryMoveToTile(clickedTile);
+}
+
+void ACameraPawn::SetStartPosition()
+{
+	auto gameMode = ALevelGameMode::GetGameModeForActor(this);
+	if (!gameMode) {
+		return;
+	}
+
+	SetActorLocation(gameMode->GetStartPositionForPlayer());
 }
 
 

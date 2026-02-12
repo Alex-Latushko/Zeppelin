@@ -124,6 +124,11 @@ const TileMap& ALevelGameMode::GetTileMap() const
 	return mTileMap;
 }
 
+FVector ALevelGameMode::GetStartPositionForPlayer() const
+{
+	return mStartPositionForPlayer;
+}
+
 void ALevelGameMode::BeginPlay()
 {
 	Super::BeginPlay();
@@ -141,4 +146,6 @@ void ALevelGameMode::GenerateMap()
 {
 	AHexTilesManager* hexTileManager = GetWorld()->SpawnActor<AHexTilesManager>(mHexTilesManagerType, FVector(0, 0, 0), FRotator::ZeroRotator);
 	hexTileManager->GenerateMap(mTileMap);
+
+	mStartPositionForPlayer = hexTileManager->GetViewpoint();
 }
