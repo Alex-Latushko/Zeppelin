@@ -40,6 +40,9 @@ public:
 	const TileMap& GetTileMap() const;
 
 	FVector GetStartPositionForPlayer() const;
+
+	void SaveMap() const;
+	void LoadGame();
 	
 protected:
 	// Called when the game starts or when spawned

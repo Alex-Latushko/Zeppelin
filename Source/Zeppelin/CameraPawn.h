@@ -31,6 +31,8 @@ protected:
 	void Zoom(const FInputActionValue& inputActionValue);
 	void OnTileClick();
 	void OnDoubleClick();
+	void SaveMap();
+	void LoadMap();
 	void SetStartPosition();
 
 public:
@@ -66,6 +68,12 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* MouseLeftButtonDoubleClickAction;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* SaveMapAction;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* LoadMapAction;
 
 	UPROPERTY(EditAnywhere)
 	float movementSpeed = 200;

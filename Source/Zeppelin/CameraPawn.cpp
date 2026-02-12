@@ -166,6 +166,27 @@ void ACameraPawn::OnDoubleClick()
 	gameMode->TryMoveToTile(clickedTile);
 }
 
+void ACameraPawn::SaveMap()
+{
+	const auto gameMode = ALevelGameMode::GetGameModeForActor(this);
+	if (!gameMode) {
+		return;
+	}
+
+	gameMode->SaveMap();
+}
+
+void ACameraPawn::LoadMap()
+{
+	auto gameMode = ALevelGameMode::GetGameModeForActor(this);
+	if (!gameMode) {
+		return;
+	}
+
+	gameMode->LoadGame();
+	SetActorLocation(gameMode->GetStartPositionForPlayer());
+}
+
 void ACameraPawn::SetStartPosition()
 {
 	auto gameMode = ALevelGameMode::GetGameModeForActor(this);
@@ -201,5 +222,7 @@ void ACameraPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 
 	enhancedInputComponent->BindAction(MouseLeftButtonClickAction, ETriggerEvent::Triggered, this, &ACameraPawn::OnTileClick);
 	enhancedInputComponent->BindAction(MouseLeftButtonDoubleClickAction, ETriggerEvent::Triggered, this, &ACameraPawn::OnDoubleClick);
+	enhancedInputComponent->BindAction(SaveMapAction, ETriggerEvent::Completed, this, &ACameraPawn::SaveMap);
+	enhancedInputComponent->BindAction(LoadMapAction, ETriggerEvent::Completed, this, &ACameraPawn::LoadMap);
 }
 

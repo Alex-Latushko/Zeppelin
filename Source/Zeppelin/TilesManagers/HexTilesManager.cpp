@@ -3,6 +3,7 @@
 
 #include "HexTilesManager.h"
 #include "Level/TileMap.h"
+#include "Utils/SaveUtils.hpp"
 
 // Sets default values
 AHexTilesManager::AHexTilesManager()
@@ -82,6 +83,56 @@ void AHexTilesManager::GenerateMap(TileMap& tileMap)
 			tileToSpawn->SetIndexes(h, w);
 
 			mTiles[h][w] = tileToSpawn;
+			tileMap.SetTile(h, w, tileToSpawn);
+
+#if WITH_EDITOR
+			if (tileToSpawn)
+			{
+				tileToSpawn->SetActorLabel(FString::Printf(TEXT("Hex_%d_%d"), h, w));
+				tileToSpawn->AttachToActor(
+					this,
+					FAttachmentTransformRules::KeepWorldTransform
+				);
+			}
+#endif
+		}
+
+		isNeedOffset = !static_cast<bool>(isNeedOffset);
+	}
+}
+
+void AHexTilesManager::LoadMap(TileMap& tileMap, const FString& mapName)
+{
+	SimpleMap simpleMap;
+	if (!SaveUtils::LoadHexMapFromJson(mGridHeight, mGridWidth, simpleMap, mapName)) {
+		return;
+	}
+
+	mTiles.SetNumZeroed(mGridHeight);
+	for (auto& column : mTiles)
+	{
+		column.SetNumZeroed(mGridWidth);
+	}
+
+	tileMap.SetupSize(mGridHeight, mGridWidth);
+
+	float horizontalStep = 0.5 * mTileMainSize * sqrt(3);;
+	float verticalStep = 0.75 * mTileMainSize;
+
+	int isNeedOffset = mIsOffsetNeededForTheFirstRow ? 1 : 0;
+	float rowOffset = 0.5 * horizontalStep;
+
+	for (int32 h = 0; h < mGridHeight; ++h)
+	{
+		const float hPos = h * verticalStep;
+
+		for (int32 w = 0; w < mGridWidth; ++w)
+		{
+			TSubclassOf<AHexTile> tileTypeToSpawn = mHexTypes[simpleMap[h * mGridWidth + w]];
+
+			const float wPos = rowOffset * isNeedOffset + w * horizontalStep;
+			ABaseTile* tileToSpawn = GetWorld()->SpawnActor<AHexTile>(tileTypeToSpawn, FVector(wPos, hPos, 0), FRotator::ZeroRotator);
+			tileToSpawn->SetIndexes(h, w);
 			tileMap.SetTile(h, w, tileToSpawn);
 
 #if WITH_EDITOR

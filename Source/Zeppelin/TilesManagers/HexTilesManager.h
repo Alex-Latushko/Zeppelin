@@ -34,6 +34,7 @@ public:
 	FVector GetViewpoint() const override;
 
 	void GenerateMap(TileMap& tileMap) override;
+	void LoadMap(TileMap& tileMap, const FString& mapName);
 
 protected:
 	// Called when the game starts or when spawned

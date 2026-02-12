@@ -10,6 +10,7 @@
 #include "Interfaces/SelectableInterface.h"
 #include "Tiles/BaseTile.h"
 #include "TilesManagers/HexTilesManager.h"
+#include "Utils/SaveUtils.hpp"
 
 ALevelGameMode::ALevelGameMode()
 {
@@ -127,6 +128,23 @@ const TileMap& ALevelGameMode::GetTileMap() const
 FVector ALevelGameMode::GetStartPositionForPlayer() const
 {
 	return mStartPositionForPlayer;
+}
+
+void ALevelGameMode::SaveMap() const
+{
+	SaveUtils::SaveHexMapToJSON(mTileMap.GetHeight(), mTileMap.GetWidth(), mTileMap.GetSimpeMap(), TEXT("SavedMap"));
+}
+
+void ALevelGameMode::LoadGame() {
+
+	if (mZepellin && mZepellin->IsPawnMoving()) {
+		return;
+	}
+
+	AHexTilesManager* hexTileManager = GetWorld()->SpawnActor<AHexTilesManager>(mHexTilesManagerType, FVector(0, 0, 0), FRotator::ZeroRotator);
+	hexTileManager->LoadMap(mTileMap, TEXT("SavedMap"));
+
+	mStartPositionForPlayer = hexTileManager->GetViewpoint();
 }
 
 void ALevelGameMode::BeginPlay()
