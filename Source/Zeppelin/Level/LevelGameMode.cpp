@@ -17,7 +17,7 @@
 ALevelGameMode::ALevelGameMode()
 {
 	// Set this pawn to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 
 	mPath.reserve(100);
 }
@@ -26,21 +26,10 @@ void ALevelGameMode::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (!mZepellin) {
-		return;
-	}
+	//DrawZeppelinNeighbours();
 
-	std::array<int32, 6> mNeighbours;
-	mPathfinding->GetNeighboursIds(mZepellin->GetCurrentTileId(), mNeighbours);
-
-	for (auto neighbour : mNeighbours) {
-		if (neighbour < 0) {
-			continue;
-		}
-
-		auto tile = mTileMap.GetTileById(neighbour);
-		UE_LOG(LogTemp, Display, TEXT("tile id: %d, index: {%d, %d}"), tile->GetId(), tile->GetIndexes().X, tile->GetIndexes().Y);
-		DrawDebugSphere(GetWorld(), tile->GetActorLocation() + FVector(0, 0, 200), 20, 32, FColor::Yellow, false);
+	if (mShouldDrawTilesIndexes) {
+		DrawTilesIndexes();
 	}
 }
 
@@ -184,4 +173,41 @@ void ALevelGameMode::InitUI()
 		return;
 	}
 	mLevelUIWidget->AddToViewport();
+}
+
+void ALevelGameMode::DrawZeppelinNeighbours() const
+{
+	if (!mZepellin) {
+		return;
+	}
+
+	std::array<int32, 6> mNeighbours;
+	mPathfinding->GetNeighboursIds(mZepellin->GetCurrentTileId(), mNeighbours);
+
+	for (auto neighbour : mNeighbours) {
+		if (neighbour < 0) {
+			continue;
+		}
+
+		auto tile = mTileMap.GetTileById(neighbour);
+		UE_LOG(LogTemp, Display, TEXT("tile id: %d, index: {%d, %d}"), tile->GetId(), tile->GetIndexes().X, tile->GetIndexes().Y);
+		DrawDebugSphere(GetWorld(), tile->GetActorLocation() + FVector(0, 0, 200), 20, 32, FColor::Yellow, false);
+	}
+}
+
+void ALevelGameMode::ToggleDrawTilesIndexes()
+{
+	mShouldDrawTilesIndexes = !mShouldDrawTilesIndexes;
+}
+
+void ALevelGameMode::DrawTilesIndexes() const
+{
+	auto tileMap = mTileMap.GetMap();
+
+	for (const auto& row : tileMap) {
+		for (const auto& tile : row) {
+			FString indexes = FString::Format(TEXT("{0}_{1}"), { tile->GetIndexes().X, tile->GetIndexes().Y });
+			DrawDebugString(GetWorld(), FVector(0, -20, 50), indexes, tile, FColor::Cyan, 0.f);
+		}
+	}
 }

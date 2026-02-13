@@ -44,6 +44,10 @@ public:
 
 	void SaveMap() const;
 	void LoadGame();
+
+// Debug
+	void ToggleDrawTilesIndexes();
+//
 	
 protected:
 	// Called when the game starts or when spawned
@@ -51,6 +55,11 @@ protected:
 	void GenerateMap();
 
 	void InitUI();
+
+//Debug
+	void DrawZeppelinNeighbours() const;
+	void DrawTilesIndexes() const;
+//
 
 protected:
 	UPROPERTY(EditAnywhere)
@@ -76,4 +85,8 @@ protected:
 	std::vector<ABaseTile*> mPath;
 
 	FVector mStartPositionForPlayer;
+
+	//Debug
+	bool mShouldDrawTilesIndexes = false;
+	//
 };

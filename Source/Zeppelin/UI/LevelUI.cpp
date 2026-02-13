@@ -55,4 +55,10 @@ void ULevelUI::HandleLoadMapButtonClicked()
 
 void ULevelUI::HandleShowTileIndexesButtonClicked()
 {
+    ALevelGameMode* levelGameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
+    if (!levelGameMode) {
+        return;
+    }
+
+    levelGameMode->ToggleDrawTilesIndexes();
 }
