@@ -126,7 +126,7 @@ void ACameraPawn::OnTileClick()
 		return;
 	}
 
-	auto gameMode = ALevelGameMode::GetGameModeForActor(this);
+	auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
 	if (!gameMode) {
 		return;
 	}
@@ -158,7 +158,7 @@ void ACameraPawn::OnDoubleClick()
 		return;
 	}
 
-	auto gameMode = ALevelGameMode::GetGameModeForActor(this);
+	auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
 	if (!gameMode) {
 		return;
 	}
@@ -168,7 +168,7 @@ void ACameraPawn::OnDoubleClick()
 
 void ACameraPawn::SaveMap()
 {
-	const auto gameMode = ALevelGameMode::GetGameModeForActor(this);
+	const auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
 	if (!gameMode) {
 		return;
 	}
@@ -178,7 +178,7 @@ void ACameraPawn::SaveMap()
 
 void ACameraPawn::LoadMap()
 {
-	auto gameMode = ALevelGameMode::GetGameModeForActor(this);
+	auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
 	if (!gameMode) {
 		return;
 	}
@@ -189,7 +189,7 @@ void ACameraPawn::LoadMap()
 
 void ACameraPawn::SetStartPosition()
 {
-	auto gameMode = ALevelGameMode::GetGameModeForActor(this);
+	auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
 	if (!gameMode) {
 		return;
 	}

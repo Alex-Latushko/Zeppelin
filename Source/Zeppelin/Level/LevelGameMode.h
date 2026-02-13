@@ -17,6 +17,7 @@ class ABaseTile;
 class AHexTilesManager;
 
 class UNiagaraSystem;
+class ULevelUI;
 
 /**
  * 
@@ -32,7 +33,7 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
-	static ALevelGameMode* GetGameModeForActor(AActor* actor);
+	static ALevelGameMode* GetLevelGameMode(UWorld* world);
 
 	void SetSelectedObject(ISelectableInterface* newObject);
 	ISelectableInterface* GetSelectedObject() const;
@@ -49,7 +50,14 @@ protected:
 	virtual void BeginPlay() override;
 	void GenerateMap();
 
+	void InitUI();
+
 protected:
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<ULevelUI> mLevelUIWidgetClass;
+
+	ULevelUI* mLevelUIWidget;
+
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AHexTilesManager> mHexTilesManagerType;
 

@@ -10,7 +10,9 @@
 #include "Interfaces/SelectableInterface.h"
 #include "Tiles/BaseTile.h"
 #include "TilesManagers/HexTilesManager.h"
+#include "UI/LevelUI.h"
 #include "Utils/SaveUtils.hpp"
+
 
 ALevelGameMode::ALevelGameMode()
 {
@@ -42,13 +44,13 @@ void ALevelGameMode::Tick(float DeltaTime)
 	}
 }
 
-ALevelGameMode* ALevelGameMode::GetGameModeForActor(AActor* actor)
+ALevelGameMode* ALevelGameMode::GetLevelGameMode(UWorld* world)
 {
-	if (!actor) {
+	if (!world) {
 		return nullptr;
 	}
 
-	AGameModeBase* gameMode = UGameplayStatics::GetGameMode(actor->GetWorld());
+	AGameModeBase* gameMode = UGameplayStatics::GetGameMode(world);
 	if (!gameMode) {
 		return nullptr;
 	}
@@ -158,6 +160,8 @@ void ALevelGameMode::BeginPlay()
 	FVector locationToSpawnZeppelin = tileToSpawnZeppelin->GetActorLocation();
 	mZepellin = GetWorld()->SpawnActor<ABazeZeppelinPawn>(mZepellinType, FVector(locationToSpawnZeppelin.X, locationToSpawnZeppelin.Y, 200), FRotator::ZeroRotator);
 	mZepellin->SetCurrentTileId(tileToSpawnZeppelin->GetId());
+
+	InitUI();
 }
 
 void ALevelGameMode::GenerateMap()
@@ -166,4 +170,18 @@ void ALevelGameMode::GenerateMap()
 	hexTileManager->GenerateMap(mTileMap);
 
 	mStartPositionForPlayer = hexTileManager->GetViewpoint();
+}
+
+void ALevelGameMode::InitUI()
+{
+	APlayerController* playerController = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	if (!playerController) {
+		return;
+	}
+
+	mLevelUIWidget = CreateWidget<ULevelUI>(playerController, mLevelUIWidgetClass);
+	if (!mLevelUIWidget) {
+		return;
+	}
+	mLevelUIWidget->AddToViewport();
 }
