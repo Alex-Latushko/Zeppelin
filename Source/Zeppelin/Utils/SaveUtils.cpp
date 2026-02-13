@@ -5,6 +5,8 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 
+#include "Utils/CommonUtils.h"
+
 namespace SaveUtils {
 	void SaveMapToJSON(const TArray<TArray<CellTypes>>& map, const FString& fileName) {
 		
@@ -115,14 +117,7 @@ namespace SaveUtils {
         FString SavePath = FPaths::ProjectDir() + "/Maps/" + fileName + ".json";
         FFileHelper::SaveStringToFile(OutputString, *SavePath);
 
-        if (GEngine) {
-            GEngine->AddOnScreenDebugMessage(
-                -1,
-                3.0f,
-                FColor::Green,
-                FString::Format( TEXT("Map saved successfully to file: {0}"), { SavePath })
-            );
-        }
+        CommonUtils::ShowGreenMessageOnScreen(FString::Format(TEXT("Map saved successfully to file: {0}"), { SavePath }));
     }
 
     bool LoadHexMapFromJson(int32 height, int32 width, std::vector<ETerrainType>& map, const FString& fileName)
@@ -197,14 +192,7 @@ namespace SaveUtils {
             }
         }
 
-        if (GEngine) {
-            GEngine->AddOnScreenDebugMessage(
-                -1,
-                3.0f,
-                FColor::Green,
-                FString::Format(TEXT("Map loaded successfully from file: {0}"), { LoadPath })
-            );
-        }
+        CommonUtils::ShowGreenMessageOnScreen(FString::Format(TEXT("Map loaded successfully from file: {0}"), { LoadPath }));
 
         return true;
     }
