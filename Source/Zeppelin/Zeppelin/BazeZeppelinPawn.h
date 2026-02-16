@@ -5,10 +5,8 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 
-#include "../Interfaces/SelectableInterface.h"
+#include "Interfaces/SelectableInterface.h"
 #include "TilesManagers/TerrainType.h"
-
-#include <queue>
 
 #include "BazeZeppelinPawn.generated.h"
 
@@ -21,11 +19,7 @@ class UInputMappingContext;
 struct FInputActionValue;
 
 class ABaseTile;
-
-struct LocationToMove {
-	FVector pointToMove;
-	int tileIdToMove;
-};
+class UUnitMovementComponent;
 
 UCLASS()
 class ZEPPELIN_API ABazeZeppelinPawn : public APawn, public ISelectableInterface
@@ -45,11 +39,10 @@ public:
 	virtual void OnSelected() override;
 	virtual void OnDeselected() override;
 
-	void AddPointToMove(FVector2D pointToMove, int tileId);
-	void SetPointToMove(LocationToMove locationToMove);
+	void AddTileToMove(ABaseTile* tile);
 	int GetMovementForTerrain(ETerrainType terrainType) const;
-	int GetCurrentTileId() const;
-	void SetCurrentTileId(int value);
+	const ABaseTile* GetCurrentTile() const;
+	void SetCurrentTile(ABaseTile* tile);
 
 	bool IsPawnMoving() const;
 
@@ -57,7 +50,7 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-	void Move(float DeltaTime);
+	void RotateTail(float DeltaTime);
 	void MoveForward();
 	void Rotate(const FInputActionValue& inputActionValue);
 	void Zoom(const FInputActionValue& inputActionValue);
@@ -65,6 +58,9 @@ protected:
 
 protected:
 	USceneComponent* rootComponent;
+
+	UPROPERTY(EditAnywhere)
+	UUnitMovementComponent* mUnitMovementComponent;
 
 	UPROPERTY(EditAnywhere)
 	UStaticMeshComponent* bodyMesh;
@@ -111,12 +107,5 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Zoom")
 	float deltaArmLength = 50;
 
-	UPROPERTY(EditAnywhere)
-	TMap<ETerrainType, int> mMovementPerTerrain;
-
-	float mZCoordinate = 0;
-	bool shouldMove = false;
-
-	LocationToMove mLocationToMove;
-	std::queue<LocationToMove> mPointsToMove;
+	ABaseTile* mCurrentTile;
 };

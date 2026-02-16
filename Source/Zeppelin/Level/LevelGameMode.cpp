@@ -95,7 +95,7 @@ void ALevelGameMode::TryMoveToTile(ABaseTile* tile)
 		return;
 	}
 
-	if (zepellin->GetCurrentTileId() == tile->GetId()) {
+	if (zepellin->GetCurrentTile() == tile) {
 		return;
 	}
 
@@ -106,8 +106,8 @@ void ALevelGameMode::TryMoveToTile(ABaseTile* tile)
 	mPathfinding->FindPath(zepellin, tile, mPath);
 	std::reverse(mPath.begin(), mPath.end());
 
-	for (const auto& t : mPath) {
-		zepellin->AddPointToMove({ t->GetActorLocation().X, t->GetActorLocation().Y }, t->GetId());
+	for (const auto& tile : mPath) {
+		zepellin->AddTileToMove(tile);
 	}
 }
 
@@ -148,7 +148,7 @@ void ALevelGameMode::BeginPlay()
 	ABaseTile* tileToSpawnZeppelin = mTileMap.GetTile(3, 3);
 	FVector locationToSpawnZeppelin = tileToSpawnZeppelin->GetActorLocation();
 	mZepellin = GetWorld()->SpawnActor<ABazeZeppelinPawn>(mZepellinType, FVector(locationToSpawnZeppelin.X, locationToSpawnZeppelin.Y, 200), FRotator::ZeroRotator);
-	mZepellin->SetCurrentTileId(tileToSpawnZeppelin->GetId());
+	mZepellin->SetCurrentTile(tileToSpawnZeppelin);
 
 	InitUI();
 }
@@ -182,7 +182,7 @@ void ALevelGameMode::DrawZeppelinNeighbours() const
 	}
 
 	std::array<int32, 6> mNeighbours;
-	mPathfinding->GetNeighboursIds(mZepellin->GetCurrentTileId(), mNeighbours);
+	mPathfinding->GetNeighboursIds(mZepellin->GetCurrentTile()->GetId(), mNeighbours);
 
 	for (auto neighbour : mNeighbours) {
 		if (neighbour < 0) {

@@ -18,7 +18,7 @@ void HexMapPathfinding::FindPath(const ABazeZeppelinPawn* fromPawn, const ABaseT
 	ClearOldData(path);
 
 	Tile pawnTile;
-	pawnTile.tileId = fromPawn->GetCurrentTileId();
+	pawnTile.tileId = fromPawn->GetCurrentTile()->GetId();
 	pawnTile.distanceFromStart = 0;
 	pawnTile.distanceToAim = GetDistanceBetweenTiles(mTileMap.GetTileById(pawnTile.tileId), toTile);
 	pawnTile.totalDistance = pawnTile.distanceFromStart + pawnTile.distanceToAim;

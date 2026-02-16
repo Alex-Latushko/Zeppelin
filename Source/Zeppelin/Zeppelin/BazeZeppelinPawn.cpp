@@ -15,7 +15,8 @@
 
 #include "Kismet/GameplayStatics.h"
 
-#include "../Tiles/BaseTile.h"
+#include "Tiles/BaseTile.h"
+#include "Components/UnitMovementComponent.h"
 
 // Sets default values
 ABazeZeppelinPawn::ABazeZeppelinPawn()
@@ -41,58 +42,39 @@ ABazeZeppelinPawn::ABazeZeppelinPawn()
 
 	cameraComponent = CreateDefaultSubobject<UCameraComponent>("Camera");
 	cameraComponent->SetupAttachment(springArmComponent);
+
+	mUnitMovementComponent = CreateDefaultSubobject<UUnitMovementComponent>("Movement");
 }
 
-void ABazeZeppelinPawn::AddPointToMove(FVector2D pointToMove, int tileId)
+void ABazeZeppelinPawn::AddTileToMove(ABaseTile* tile)
 {
-	FVector newPointToMove = FVector{ pointToMove.X, pointToMove.Y, mZCoordinate };
-	mPointsToMove.push({ newPointToMove, tileId });
-
-	shouldMove = true;
-}
-
-void ABazeZeppelinPawn::SetPointToMove(LocationToMove locationToMove)
-{
-	const FVector currentLocation = GetActorLocation();
-	mLocationToMove.pointToMove = locationToMove.pointToMove;
-	mLocationToMove.tileIdToMove = locationToMove.tileIdToMove;
-	if (currentLocation.Equals(mLocationToMove.pointToMove)) {
-		return;
-	}
-
-	FVector lockAtVector = mLocationToMove.pointToMove - currentLocation;
-	FRotator lockAtRotation = FRotator(0.0, lockAtVector.Rotation().Yaw, 0.0);
-	SetActorRotation(lockAtRotation);
+	mUnitMovementComponent->AddTileToMove(tile);
 }
 
 int ABazeZeppelinPawn::GetMovementForTerrain(ETerrainType terrainType) const
 {
-	return mMovementPerTerrain[terrainType];
+	return mUnitMovementComponent->GetMovementForTerrain(terrainType);
 }
 
-int ABazeZeppelinPawn::GetCurrentTileId() const
+const ABaseTile* ABazeZeppelinPawn::GetCurrentTile() const
 {
-	return mLocationToMove.tileIdToMove;
+	return mCurrentTile;
 }
 
-void ABazeZeppelinPawn::SetCurrentTileId(int value)
+void ABazeZeppelinPawn::SetCurrentTile(ABaseTile* tile)
 {
-	mLocationToMove.tileIdToMove = value;
+	mCurrentTile = tile;
 }
 
 bool ABazeZeppelinPawn::IsPawnMoving() const
 {
-	return shouldMove;
+	return mUnitMovementComponent->IsUnitMoving();
 }
 
 // Called when the game starts or when spawned
 void ABazeZeppelinPawn::BeginPlay()
 {
 	Super::BeginPlay();
-
-
-	mLocationToMove.pointToMove = GetActorLocation();
-	mZCoordinate = GetActorLocation().Z;
 
 	APlayerController* playerController = Cast<APlayerController>(Controller);
 	if (!playerController) {
@@ -118,26 +100,11 @@ void ABazeZeppelinPawn::BeginPlay()
 	subsystem->AddMappingContext(inputMappingContext, 0);
 }
 
-void ABazeZeppelinPawn::Move(float DeltaTime)
+void ABazeZeppelinPawn::RotateTail(float DeltaTime)
 {
-	const FVector currentLocation = GetActorLocation();
-	if (currentLocation.Equals(mLocationToMove.pointToMove)) {
-		if (mPointsToMove.empty()) {
-			shouldMove = false;
-			return;
-		}
-		
-		SetPointToMove(mPointsToMove.front());
-		mPointsToMove.pop();
-	}
-
-	DrawDebugSphere(GetWorld(), mLocationToMove.pointToMove, 20, 32, FColor::Red, false);
-
-	const FVector newLocation = FMath::VInterpConstantTo(currentLocation, mLocationToMove.pointToMove, DeltaTime, movementSpeed);
-	SetActorLocation(newLocation);
-
-	FRotator deltaTailRotation = FRotator(movementSpeed * DeltaTime * 10, 0, 0);
-	tailMesh->AddLocalRotation(deltaTailRotation);
+	bool isMoving = mUnitMovementComponent->IsUnitMoving();
+	FRotator deltaTailRotation = FRotator(rotationSpeed * DeltaTime, 0, 0);
+	tailMesh->AddLocalRotation(isMoving ? 3 * deltaTailRotation : deltaTailRotation);
 }
 
 void ABazeZeppelinPawn::MoveForward()
@@ -210,9 +177,7 @@ void ABazeZeppelinPawn::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (shouldMove) {
-		Move(DeltaTime);
-	}
+	RotateTail(DeltaTime);
 }
 
 // Called to bind functionality to input
