@@ -10,9 +10,10 @@
 #include "BaseTile.generated.h"
 
 class UStaticMeshComponent;
-class AAirUnit;
-class ABaseUnit;
 class AEntityOnMap;
+class ABaseUnit;
+class AAirUnit;
+class ALandUnit;
 
 UENUM()
 enum class ETileType : uint8
@@ -66,4 +67,6 @@ protected:
 	FIntPoint mIndexes = { 0, 0 };
 
 	AAirUnit* mAirUnit;
+
+	ALandUnit* mLandUnit;
 };

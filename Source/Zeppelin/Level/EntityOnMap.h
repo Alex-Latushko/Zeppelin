@@ -13,7 +13,7 @@ enum class EEntityDomain : uint8
 {
 	Invalid,
 	Air,
-	Ground,
+	Land,
 	See,
 	Max UMETA(Hidden)
 };

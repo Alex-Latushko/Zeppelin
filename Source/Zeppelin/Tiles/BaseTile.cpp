@@ -8,6 +8,7 @@
 #include "Level/EntityOnMap.h"
 #include "Level/Units/BaseUnit.h"
 #include "Level/Units/AirUnit.h"
+#include "Level/Units/LandUnit.h"
 
 FIntPoint ABaseTile::GetIndexesById(int id)
 {
@@ -61,12 +62,16 @@ void ABaseTile::OnSelected()
 
 bool ABaseTile::IsTileEmpty() const
 {
-	return !mAirUnit;
+	return !mAirUnit && !mLandUnit;
 }
 
 AEntityOnMap* ABaseTile::GetSelectedEntity() const
 {
-	return Cast<AEntityOnMap>(mAirUnit);
+	if (mAirUnit) {
+		return Cast<AEntityOnMap>(mAirUnit);
+	}
+
+	return Cast<AEntityOnMap>(mLandUnit);
 }
 
 bool ABaseTile::CanUnitEnterTile(const ABaseUnit* newUnit)
@@ -75,6 +80,9 @@ bool ABaseTile::CanUnitEnterTile(const ABaseUnit* newUnit)
 	switch (domainType) {
 		case EEntityDomain::Air : {
 			return mAirUnit == nullptr;
+		}
+		case EEntityDomain::Land: {
+			return mLandUnit == nullptr;
 		}
 	}
 	return false;
@@ -87,6 +95,9 @@ void ABaseTile::SetUnitForTile(ABaseUnit* newUnit)
 		case EEntityDomain::Air: {
 			mAirUnit = Cast<AAirUnit>(newUnit);
 		}
+		case EEntityDomain::Land: {
+			mLandUnit = Cast<ALandUnit>(newUnit);
+		}
 	}
 }
 
@@ -96,6 +107,9 @@ void ABaseTile::RemoveUnitFromTile(ABaseUnit* newUnit)
 	switch (domainType) {
 		case EEntityDomain::Air: {
 			mAirUnit = nullptr;
+		}
+		case EEntityDomain::Land: {
+			mLandUnit = nullptr;
 		}
 	}
 }
