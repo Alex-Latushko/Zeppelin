@@ -133,7 +133,7 @@ void ALevelGameMode::LoadGame() {
 	}
 
 	AHexTilesManager* hexTileManager = GetWorld()->SpawnActor<AHexTilesManager>(mHexTilesManagerType, FVector(0, 0, 0), FRotator::ZeroRotator);
-	hexTileManager->LoadMap(mTileMap, TEXT("SavedMap"));
+	hexTileManager->LoadHexMap(mTileMap, TEXT("SavedMap"));
 
 	mStartPositionForPlayer = hexTileManager->GetViewpoint();
 }

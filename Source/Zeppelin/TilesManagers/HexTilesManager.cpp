@@ -101,7 +101,7 @@ void AHexTilesManager::GenerateMap(TileMap& tileMap)
 	}
 }
 
-void AHexTilesManager::LoadMap(TileMap& tileMap, const FString& mapName)
+void AHexTilesManager::LoadHexMap(TileMap& tileMap, const FString& mapName)
 {
 	SimpleMap simpleMap;
 	if (!SaveUtils::LoadHexMapFromJson(mGridHeight, mGridWidth, simpleMap, mapName)) {
