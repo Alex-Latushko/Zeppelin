@@ -62,7 +62,7 @@ void ABaseTile::OnSelected()
 
 bool ABaseTile::IsTileEmpty() const
 {
-	return !mAirUnit && !mLandUnit;
+	return !(mAirUnit || mLandUnit);
 }
 
 AEntityOnMap* ABaseTile::GetSelectedEntity() const
@@ -94,9 +94,11 @@ void ABaseTile::SetUnitForTile(ABaseUnit* newUnit)
 	switch (domainType) {
 		case EEntityDomain::Air: {
 			mAirUnit = Cast<AAirUnit>(newUnit);
+			break;
 		}
 		case EEntityDomain::Land: {
 			mLandUnit = Cast<ALandUnit>(newUnit);
+			break;
 		}
 	}
 }
@@ -107,9 +109,11 @@ void ABaseTile::RemoveUnitFromTile(ABaseUnit* newUnit)
 	switch (domainType) {
 		case EEntityDomain::Air: {
 			mAirUnit = nullptr;
+			break;
 		}
 		case EEntityDomain::Land: {
 			mLandUnit = nullptr;
+			break;
 		}
 	}
 }

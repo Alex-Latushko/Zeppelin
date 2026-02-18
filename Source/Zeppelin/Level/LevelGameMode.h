@@ -12,7 +12,6 @@
 #include "LevelGameMode.generated.h"
 
 class ISelectableInterface;
-class AZeppelinUnit;
 class ABaseTile;
 class AHexTilesManager;
 class AEntityOnMap;
@@ -57,6 +56,7 @@ protected:
 	void GenerateMap();
 
 	void InitUI();
+	void SpawnUnit(TSubclassOf<ABaseUnit> unitClass, int tileHeight, int tileWidth);
 
 //Debug
 	void DrawZeppelinNeighbours() const;
@@ -73,18 +73,20 @@ protected:
 	TSubclassOf<AHexTilesManager> mHexTilesManagerType;
 
 	UPROPERTY(EditAnywhere)
-	TSubclassOf<AZeppelinUnit> mZepellinType;
+	TSubclassOf<ABaseUnit> mZepellinType;
+
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<ABaseUnit> mTestLandUnit;
 
 	UPROPERTY(EditAnywhere)
 	UNiagaraSystem* mMoveToTileParticles;
 
-	AEntityOnMap* mSelectedEntity;
-
-	AZeppelinUnit* mZepellin;
-
 	TileMap mTileMap;
 	std::unique_ptr<HexMapPathfinding> mPathfinding;
 	std::vector<ABaseTile*> mPath;
+
+	TArray<ABaseUnit*> mUnits;
+	AEntityOnMap* mSelectedEntity;
 
 	FVector mStartPositionForPlayer;
 

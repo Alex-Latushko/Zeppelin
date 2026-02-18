@@ -8,7 +8,6 @@
 
 #include "Level/EntityOnMap.h"
 #include "Level/Units/BaseUnit.h"
-#include "Level/Units/ZeppelinUnit.h"
 #include "Interfaces/SelectableInterface.h"
 #include "Tiles/BaseTile.h"
 #include "TilesManagers/HexTilesManager.h"
@@ -134,8 +133,10 @@ void ALevelGameMode::SaveMap() const
 
 void ALevelGameMode::LoadGame() {
 
-	if (mZepellin && mZepellin->IsPawnMoving()) {
-		return;
+	for (const auto unit : mUnits) {
+		if (unit && unit->IsPawnMoving()) {
+			return;
+		}
 	}
 
 	AHexTilesManager* hexTileManager = GetWorld()->SpawnActor<AHexTilesManager>(mHexTilesManagerType, FVector(0, 0, 0), FRotator::ZeroRotator);
@@ -151,10 +152,8 @@ void ALevelGameMode::BeginPlay()
 	GenerateMap();
 	mPathfinding = std::make_unique<HexMapPathfinding>(mTileMap);
 
-	ABaseTile* tileToSpawnZeppelin = mTileMap.GetTile(3, 3);
-	FVector locationToSpawnZeppelin = tileToSpawnZeppelin->GetActorLocation();
-	mZepellin = GetWorld()->SpawnActor<AZeppelinUnit>(mZepellinType, FVector(locationToSpawnZeppelin.X, locationToSpawnZeppelin.Y, 200), FRotator::ZeroRotator);
-	mZepellin->SetCurrentTile(tileToSpawnZeppelin);
+	SpawnUnit(mZepellinType, 3, 3);
+	SpawnUnit(mTestLandUnit, 4, 4);
 
 	InitUI();
 }
@@ -181,14 +180,27 @@ void ALevelGameMode::InitUI()
 	mLevelUIWidget->AddToViewport();
 }
 
+void ALevelGameMode::SpawnUnit(TSubclassOf<ABaseUnit> unitClass, int tileHeight, int tileWidth)
+{
+	ABaseTile* tileToSpawn = mTileMap.GetTile(tileHeight, tileHeight);
+	if (!tileToSpawn) {
+		return;
+	}
+
+	FVector locationToSpawn = tileToSpawn->GetActorLocation();
+	ABaseUnit* newUnit = GetWorld()->SpawnActor<ABaseUnit>(unitClass, FVector(locationToSpawn.X, locationToSpawn.Y, 50), FRotator::ZeroRotator);
+	newUnit->SetCurrentTile(tileToSpawn);
+	mUnits.Add(newUnit);
+}
+
 void ALevelGameMode::DrawZeppelinNeighbours() const
 {
-	if (!mZepellin) {
+	if (!mUnits[0]) {
 		return;
 	}
 
 	std::array<int32, 6> mNeighbours;
-	mPathfinding->GetNeighboursIds(mZepellin->GetCurrentTile()->GetId(), mNeighbours);
+	mPathfinding->GetNeighboursIds(mUnits[0]->GetCurrentTile()->GetId(), mNeighbours);
 
 	for (auto neighbour : mNeighbours) {
 		if (neighbour < 0) {

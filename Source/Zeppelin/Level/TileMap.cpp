@@ -81,6 +81,7 @@ ABaseTile* TileMap::GetTileById(int32 id) const
 ABaseTile* TileMap::GetTile(int32 height, int32 width) const
 {
 	if (!IsHeightAndWidthValid(height, width)) {
+		ensureMsgf(false, TEXT("Unvalid height or width coordinate: %d, %d!"), height, width);
 		return nullptr;
 	}
 	return mMap[height][width];
