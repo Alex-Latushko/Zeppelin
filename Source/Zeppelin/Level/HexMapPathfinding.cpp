@@ -3,9 +3,9 @@
 #include "Level/HexMapPathfinding.h"
 
 #include "Tiles/BaseTile.h"
-#include "Zeppelin/BazeZeppelinPawn.h"
+#include "Level/Units/BaseUnit.h"
 
-void HexMapPathfinding::FindPath(const ABazeZeppelinPawn* fromPawn, const ABaseTile* toTile, std::vector<ABaseTile*>& path)
+void HexMapPathfinding::FindPath(const ABaseUnit* fromPawn, const ABaseTile* toTile, std::vector<ABaseTile*>& path)
 {
 	if (!fromPawn) {
 		return;
@@ -94,7 +94,7 @@ void HexMapPathfinding::ClearOldData(std::vector<ABaseTile*>& path)
 	mBestDistanceFromStart.Reset();
 }
 
-void HexMapPathfinding::ProcessTile(const ABazeZeppelinPawn* fromPawn, const ABaseTile* toTile, Tile& tileToProcess)
+void HexMapPathfinding::ProcessTile(const ABaseUnit* fromPawn, const ABaseTile* toTile, Tile& tileToProcess)
 {
 	GetNeighboursIds(tileToProcess.tileId, mNeighbours);
 	for (auto neighbourId : mNeighbours) {

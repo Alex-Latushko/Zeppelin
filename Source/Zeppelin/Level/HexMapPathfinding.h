@@ -11,7 +11,7 @@
 #include "Level/TileMap.h"
 
 class ABaseTile;
-class ABazeZeppelinPawn;
+class ABaseUnit;
 
 /**
  * 
@@ -38,14 +38,14 @@ private:
 public:
 	HexMapPathfinding(const TileMap& tileMap) : mTileMap(tileMap) {};
 
-	void FindPath(const ABazeZeppelinPawn* fromPawn, const ABaseTile* toTile, std::vector<ABaseTile*>& path);
+	void FindPath(const ABaseUnit* fromPawn, const ABaseTile* toTile, std::vector<ABaseTile*>& path);
 	void GetNeighboursIds(int32 tileId, std::array<int32, 6>& neighboursIds);
 	// distance in the grid units
 	int32 GetDistanceBetweenTiles(const ABaseTile* fromTile, const ABaseTile* toTile) const;
 
 private:
 	void ClearOldData(std::vector<ABaseTile*>& path);
-	void ProcessTile(const ABazeZeppelinPawn* fromPawn, const ABaseTile* toTile, Tile& tileToProcess);
+	void ProcessTile(const ABaseUnit* fromPawn, const ABaseTile* toTile, Tile& tileToProcess);
 	void ConstructPath(const Tile& pawnTile, std::vector<ABaseTile*>& path);
 
 	FIntVector OffsetToCubeCoordinates(const FIntPoint& hex) const;

@@ -3,7 +3,8 @@
 
 #include "Components/UnitMovementComponent.h"
 
-#include "Zeppelin/BazeZeppelinPawn.h"
+#include "Level/Units/BaseUnit.h"
+
 
 // Sets default values for this component's properties
 UUnitMovementComponent::UUnitMovementComponent()
@@ -59,9 +60,9 @@ void UUnitMovementComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
-	auto owner = Cast<ABazeZeppelinPawn>(GetOwner());
+	auto owner = Cast<ABaseUnit>(GetOwner());
 	if (!owner) {
-		ensureMsgf(false, TEXT("Owner is not a ABazeZeppelinPawn!"));
+		ensureMsgf(false, TEXT("Owner is not a ABaseUnit!"));
 		return;
 	}
 

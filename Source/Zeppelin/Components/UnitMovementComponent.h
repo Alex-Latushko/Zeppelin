@@ -13,7 +13,7 @@
 
 #include "UnitMovementComponent.generated.h"
 
-class ABazeZeppelinPawn;
+class ABaseUnit;
 
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
@@ -42,7 +42,7 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 protected:
-	ABazeZeppelinPawn* mOwner;
+	ABaseUnit* mOwner;
 
 	UPROPERTY(EditAnywhere)
 	TMap<ETerrainType, int> mMovementPerTerrain;

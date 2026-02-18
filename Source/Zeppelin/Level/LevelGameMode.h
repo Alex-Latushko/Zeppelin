@@ -12,7 +12,7 @@
 #include "LevelGameMode.generated.h"
 
 class ISelectableInterface;
-class ABazeZeppelinPawn;
+class AZeppelinUnit;
 class ABaseTile;
 class AHexTilesManager;
 
@@ -71,14 +71,14 @@ protected:
 	TSubclassOf<AHexTilesManager> mHexTilesManagerType;
 
 	UPROPERTY(EditAnywhere)
-	TSubclassOf<ABazeZeppelinPawn> mZepellinType;
+	TSubclassOf<AZeppelinUnit> mZepellinType;
 
 	UPROPERTY(EditAnywhere)
 	UNiagaraSystem* mMoveToTileParticles;
 
 	ISelectableInterface* mSelectedObject;
 
-	ABazeZeppelinPawn* mZepellin;
+	AZeppelinUnit* mZepellin;
 
 	TileMap mTileMap;
 	std::unique_ptr<HexMapPathfinding> mPathfinding;

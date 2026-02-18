@@ -6,7 +6,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraFunctionLibrary.h"
 
-#include "Zeppelin/BazeZeppelinPawn.h"
+#include "Level/Units/ZeppelinUnit.h"
 #include "Interfaces/SelectableInterface.h"
 #include "Tiles/BaseTile.h"
 #include "TilesManagers/HexTilesManager.h"
@@ -82,20 +82,20 @@ void ALevelGameMode::TryMoveToTile(ABaseTile* tile)
 		return;
 	}
 
-	ABazeZeppelinPawn* zepellin = Cast<ABazeZeppelinPawn>(mSelectedObject);
-	if (!zepellin) {
+	ABaseUnit* unit = Cast<ABaseUnit>(mSelectedObject);
+	if (!unit) {
 		return;
 	}
 
-	if (zepellin->IsPawnMoving()) {
+	if (unit->IsPawnMoving()) {
 		return;
 	}
 
-	if (zepellin->GetMovementForTerrain(tile->GetTerrainType()) == 0) {
+	if (unit->GetMovementForTerrain(tile->GetTerrainType()) == 0) {
 		return;
 	}
 
-	if (zepellin->GetCurrentTile() == tile) {
+	if (unit->GetCurrentTile() == tile) {
 		return;
 	}
 
@@ -103,11 +103,11 @@ void ALevelGameMode::TryMoveToTile(ABaseTile* tile)
 		UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), mMoveToTileParticles, tile->GetActorLocation() + FVector(0, 0, 100), FRotator::ZeroRotator);
 	}
 
-	mPathfinding->FindPath(zepellin, tile, mPath);
+	mPathfinding->FindPath(unit, tile, mPath);
 	std::reverse(mPath.begin(), mPath.end());
 
 	for (const auto& tile : mPath) {
-		zepellin->AddTileToMove(tile);
+		unit->AddTileToMove(tile);
 	}
 }
 
@@ -147,7 +147,7 @@ void ALevelGameMode::BeginPlay()
 
 	ABaseTile* tileToSpawnZeppelin = mTileMap.GetTile(3, 3);
 	FVector locationToSpawnZeppelin = tileToSpawnZeppelin->GetActorLocation();
-	mZepellin = GetWorld()->SpawnActor<ABazeZeppelinPawn>(mZepellinType, FVector(locationToSpawnZeppelin.X, locationToSpawnZeppelin.Y, 200), FRotator::ZeroRotator);
+	mZepellin = GetWorld()->SpawnActor<AZeppelinUnit>(mZepellinType, FVector(locationToSpawnZeppelin.X, locationToSpawnZeppelin.Y, 200), FRotator::ZeroRotator);
 	mZepellin->SetCurrentTile(tileToSpawnZeppelin);
 
 	InitUI();
