@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 
 #include "Level/EntityOnMap.h"
-#include "Interfaces/SelectableInterface.h"
 #include "TilesManagers/TerrainType.h"
 
 #include "BaseUnit.generated.h"
@@ -18,7 +17,7 @@ class ABaseTile;
  * 
  */
 UCLASS()
-class ZEPPELIN_API ABaseUnit : public AEntityOnMap, public ISelectableInterface
+class ZEPPELIN_API ABaseUnit : public AEntityOnMap
 {
 	GENERATED_BODY()
 
@@ -27,6 +26,7 @@ public:
 
 	virtual void OnSelected() override;
 	virtual void OnDeselected() override;
+	virtual void SetCurrentTile(ABaseTile* tile) override;
 
 	void AddTileToMove(ABaseTile* tile);
 	int GetMovementForTerrain(ETerrainType terrainType) const;

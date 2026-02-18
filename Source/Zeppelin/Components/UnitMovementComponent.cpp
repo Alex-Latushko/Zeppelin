@@ -19,7 +19,7 @@ UUnitMovementComponent::UUnitMovementComponent()
 void UUnitMovementComponent::AddTileToMove(ABaseTile* tile)
 {
 	if (!tile) {
-		UE_LOG(LogTemp, Error, TEXT("Cann't add a nullptr tile!"));
+		ensureMsgf(false, TEXT("Cann't add a nullptr tile!"));
 		return;
 	}
 
@@ -30,6 +30,12 @@ void UUnitMovementComponent::AddTileToMove(ABaseTile* tile)
 void UUnitMovementComponent::SetNextTileToMove(ABaseTile* nextTile)
 {
 	if (nextTile == mOwner->GetCurrentTile()) {
+		return;
+	}
+
+	if (!nextTile->CanUnitEnterTile(mOwner)) {
+		ensureMsgf(false, TEXT("Unit cannot enter a tile!"));
+		isMoving = false;
 		return;
 	}
 

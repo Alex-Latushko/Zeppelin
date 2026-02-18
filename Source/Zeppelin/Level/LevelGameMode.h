@@ -15,6 +15,7 @@ class ISelectableInterface;
 class AZeppelinUnit;
 class ABaseTile;
 class AHexTilesManager;
+class AEntityOnMap;
 
 class UNiagaraSystem;
 class ULevelUI;
@@ -35,8 +36,9 @@ public:
 
 	static ALevelGameMode* GetLevelGameMode(UWorld* world);
 
-	void SetSelectedObject(ISelectableInterface* newObject);
-	ISelectableInterface* GetSelectedObject() const;
+	void SelectTile(ABaseTile* tile);
+	void SetSelectedEntity(AEntityOnMap* newEntity);
+	AEntityOnMap* GetSelectedEntity() const;
 	void TryMoveToTile(ABaseTile* tile);
 	const TileMap& GetTileMap() const;
 
@@ -76,7 +78,7 @@ protected:
 	UPROPERTY(EditAnywhere)
 	UNiagaraSystem* mMoveToTileParticles;
 
-	ISelectableInterface* mSelectedObject;
+	AEntityOnMap* mSelectedEntity;
 
 	AZeppelinUnit* mZepellin;
 

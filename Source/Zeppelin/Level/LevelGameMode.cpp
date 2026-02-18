@@ -6,6 +6,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraFunctionLibrary.h"
 
+#include "Level/EntityOnMap.h"
+#include "Level/Units/BaseUnit.h"
 #include "Level/Units/ZeppelinUnit.h"
 #include "Interfaces/SelectableInterface.h"
 #include "Tiles/BaseTile.h"
@@ -49,27 +51,31 @@ ALevelGameMode* ALevelGameMode::GetLevelGameMode(UWorld* world)
 	return levelGameMode;
 }
 
-void ALevelGameMode::SetSelectedObject(ISelectableInterface* newObject)
+void ALevelGameMode::SelectTile(ABaseTile* tile)
 {
+	SetSelectedEntity(tile->GetSelectedEntity());
+}
 
-	if (newObject == mSelectedObject) {
+void ALevelGameMode::SetSelectedEntity(AEntityOnMap* newEntity)
+{
+	if (newEntity == mSelectedEntity) {
 		return;
 	}
 
-	if (mSelectedObject) {
-		mSelectedObject->OnDeselected();
+	if (mSelectedEntity) {
+		mSelectedEntity->OnDeselected();
 	}
 
-	mSelectedObject = newObject;
+	mSelectedEntity = newEntity;
 
-	if (mSelectedObject) {
-		mSelectedObject->OnSelected();
+	if (mSelectedEntity) {
+		mSelectedEntity->OnSelected();
 	}
 }
 
-ISelectableInterface* ALevelGameMode::GetSelectedObject() const
+AEntityOnMap* ALevelGameMode::GetSelectedEntity() const
 {
-	return mSelectedObject;
+	return mSelectedEntity;
 }
 
 void ALevelGameMode::TryMoveToTile(ABaseTile* tile)
@@ -78,11 +84,11 @@ void ALevelGameMode::TryMoveToTile(ABaseTile* tile)
 		return;
 	}
 	
-	if (!mSelectedObject) {
+	if (!mSelectedEntity) {
 		return;
 	}
 
-	ABaseUnit* unit = Cast<ABaseUnit>(mSelectedObject);
+	ABaseUnit* unit = Cast<ABaseUnit>(mSelectedEntity);
 	if (!unit) {
 		return;
 	}

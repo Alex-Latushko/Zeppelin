@@ -2,6 +2,7 @@
 
 
 #include "Level/EntityOnMap.h"
+#include "Tiles/BaseTile.h"
 
 // Sets default values
 AEntityOnMap::AEntityOnMap()
@@ -30,7 +31,7 @@ void AEntityOnMap::Tick(float DeltaTime)
 
 }
 
-const ABaseTile* AEntityOnMap::GetCurrentTile() const
+ABaseTile* AEntityOnMap::GetCurrentTile() const
 {
 	return mCurrentTile;
 }
@@ -43,5 +44,13 @@ void AEntityOnMap::SetCurrentTile(ABaseTile* tile)
 EEntityDomain AEntityOnMap::GetEntityDomain() const
 {
 	return mDomain;
+}
+
+void AEntityOnMap::OnSelected()
+{
+}
+
+void AEntityOnMap::OnDeselected()
+{
 }
 

@@ -28,6 +28,17 @@ void ABaseUnit::OnDeselected()
 	UE_LOG(LogTemp, Display, TEXT("Unit deselected: %s"), *GetName());
 }
 
+void ABaseUnit::SetCurrentTile(ABaseTile* tile)
+{
+	auto currentTile = GetCurrentTile();
+	if (currentTile) {
+		currentTile->RemoveUnitFromTile(this);
+	}
+	tile->SetUnitForTile(this);
+
+	AEntityOnMap::SetCurrentTile(tile);
+}
+
 void ABaseUnit::AddTileToMove(ABaseTile* tile)
 {
 	mUnitMovementComponent->AddTileToMove(tile);

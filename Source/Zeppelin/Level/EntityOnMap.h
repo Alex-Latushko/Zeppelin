@@ -35,9 +35,12 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
-	const ABaseTile* GetCurrentTile() const;
-	void SetCurrentTile(ABaseTile* tile);
+	ABaseTile* GetCurrentTile() const;
+	virtual void SetCurrentTile(ABaseTile* tile);
 	EEntityDomain GetEntityDomain() const;
+
+	virtual void OnSelected();
+	virtual void OnDeselected();
 
 protected:
 	ABaseTile* mCurrentTile;

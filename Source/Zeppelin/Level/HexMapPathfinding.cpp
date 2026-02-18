@@ -102,8 +102,12 @@ void HexMapPathfinding::ProcessTile(const ABaseUnit* fromPawn, const ABaseTile* 
 			continue;
 		}
 
-		auto tileType = mTileMap.GetTileTypeById(neighbourId);
-		if (fromPawn->GetMovementForTerrain(tileType) == 0) {
+		auto neighbourTile = mTileMap.GetTileById(neighbourId);
+		if (!neighbourTile->CanUnitEnterTile(fromPawn)) {
+			continue;
+		}
+
+		if (fromPawn->GetMovementForTerrain(neighbourTile->GetTerrainType()) == 0) {
 			continue;
 		}
 

@@ -110,7 +110,7 @@ void ACameraPawn::OnTileClick()
 	}
 
 	FHitResult hitResult;
-	bool isHit = playerController->GetHitResultUnderCursor(ECC_Visibility, false, hitResult);
+	bool isHit = playerController->GetHitResultUnderCursor(ECC_GameTraceChannel1, false, hitResult);
 	if (!isHit) {
 		return;
 	}
@@ -126,12 +126,22 @@ void ACameraPawn::OnTileClick()
 		return;
 	}
 
+	ABaseTile* baseTile = Cast<ABaseTile>(hitActor);
+	if (!baseTile)
+	{
+		return;
+	}
+
+	if (baseTile->IsTileEmpty()) {
+		return;
+	}
+
 	auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
 	if (!gameMode) {
 		return;
 	}
 
-	gameMode->SetSelectedObject(clickedInterface);
+	gameMode->SelectTile(baseTile);
 }
 
 void ACameraPawn::OnDoubleClick()
@@ -142,7 +152,7 @@ void ACameraPawn::OnDoubleClick()
 	}
 
 	FHitResult hitResult;
-	bool isHit = playerController->GetHitResultUnderCursor(ECC_Visibility, false, hitResult);
+	bool isHit = playerController->GetHitResultUnderCursor(ECC_GameTraceChannel1, false, hitResult);
 	if (!isHit) {
 		return;
 	}

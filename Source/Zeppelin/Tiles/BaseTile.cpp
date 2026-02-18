@@ -5,6 +5,10 @@
 #include <Components/StaticMeshComponent.h>
 #include <Components/SceneComponent.h>
 
+#include "Level/EntityOnMap.h"
+#include "Level/Units/BaseUnit.h"
+#include "Level/Units/AirUnit.h"
+
 FIntPoint ABaseTile::GetIndexesById(int id)
 {
 	FIntPoint result;
@@ -49,4 +53,49 @@ int ABaseTile::GetId() const
 ETerrainType ABaseTile::GetTerrainType() const
 {
 	return mTerrainType;
+}
+
+void ABaseTile::OnSelected()
+{
+}
+
+bool ABaseTile::IsTileEmpty() const
+{
+	return !mAirUnit;
+}
+
+AEntityOnMap* ABaseTile::GetSelectedEntity() const
+{
+	return Cast<AEntityOnMap>(mAirUnit);
+}
+
+bool ABaseTile::CanUnitEnterTile(const ABaseUnit* newUnit)
+{
+	const auto domainType = newUnit->GetEntityDomain();
+	switch (domainType) {
+		case EEntityDomain::Air : {
+			return mAirUnit == nullptr;
+		}
+	}
+	return false;
+}
+
+void ABaseTile::SetUnitForTile(ABaseUnit* newUnit)
+{
+	const auto domainType = newUnit->GetEntityDomain();
+	switch (domainType) {
+		case EEntityDomain::Air: {
+			mAirUnit = Cast<AAirUnit>(newUnit);
+		}
+	}
+}
+
+void ABaseTile::RemoveUnitFromTile(ABaseUnit* newUnit)
+{
+	const auto domainType = newUnit->GetEntityDomain();
+	switch (domainType) {
+		case EEntityDomain::Air: {
+			mAirUnit = nullptr;
+		}
+	}
 }

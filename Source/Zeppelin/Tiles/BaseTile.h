@@ -5,10 +5,14 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "TilesManagers/TerrainType.h"
+#include "Interfaces/SelectableInterface.h"
 
 #include "BaseTile.generated.h"
 
 class UStaticMeshComponent;
+class AAirUnit;
+class ABaseUnit;
+class AEntityOnMap;
 
 UENUM()
 enum class ETileType : uint8
@@ -20,7 +24,7 @@ enum class ETileType : uint8
 };
 
 UCLASS()
-class ZEPPELIN_API ABaseTile : public AActor
+class ZEPPELIN_API ABaseTile : public AActor, public ISelectableInterface
 {
 	GENERATED_BODY()
 	
@@ -37,6 +41,15 @@ public:
 	int GetId() const;
 	ETerrainType GetTerrainType() const;
 
+	virtual void OnSelected() override;
+
+	bool IsTileEmpty() const;
+	AEntityOnMap* GetSelectedEntity() const;
+
+	bool CanUnitEnterTile(const ABaseUnit* newUnit);
+	void SetUnitForTile(ABaseUnit* newUnit);
+	void RemoveUnitFromTile(ABaseUnit* newUnit);
+
 protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Tile")
 	UStaticMeshComponent* mMesh;
@@ -51,4 +64,6 @@ protected:
 
 	UPROPERTY(VisibleAnywhere);
 	FIntPoint mIndexes = { 0, 0 };
+
+	AAirUnit* mAirUnit;
 };
