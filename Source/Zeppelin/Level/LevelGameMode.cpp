@@ -143,6 +143,8 @@ void ALevelGameMode::LoadGame() {
 	hexTileManager->LoadHexMap(mTileMap, TEXT("SavedMap"));
 
 	mStartPositionForPlayer = hexTileManager->GetViewpoint();
+
+	OnMapLoaded.Broadcast();
 }
 
 void ALevelGameMode::BeginPlay()

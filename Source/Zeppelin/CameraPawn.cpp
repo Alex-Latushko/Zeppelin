@@ -63,6 +63,13 @@ void ACameraPawn::BeginPlay()
 	subsystem->AddMappingContext(inputMappingContext, 0);
 
 	SetStartPosition();
+
+	auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
+	if (!gameMode) {
+		return;
+	}
+
+	gameMode->OnMapLoaded.AddUObject(this, &ACameraPawn::SetStartPosition);
 }
 
 void ACameraPawn::MoveForward(const FInputActionValue& inputActionValue)
