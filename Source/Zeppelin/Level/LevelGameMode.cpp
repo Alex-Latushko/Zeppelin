@@ -8,6 +8,7 @@
 
 #include "Level/EntityOnMap.h"
 #include "Level/Units/BaseUnit.h"
+#include "Level/TurnManager.h"
 #include "Interfaces/SelectableInterface.h"
 #include "Tiles/BaseTile.h"
 #include "TilesManagers/HexTilesManager.h"
@@ -161,6 +162,7 @@ void ALevelGameMode::BeginPlay()
 	SpawnUnit(mTestLandUnit, 4, 4);
 
 	InitUI();
+	InitTurnManager();
 }
 
 void ALevelGameMode::GenerateMap()
@@ -183,6 +185,16 @@ void ALevelGameMode::InitUI()
 		return;
 	}
 	mLevelUIWidget->AddToViewport();
+}
+
+void ALevelGameMode::InitTurnManager()
+{
+	auto turnManager = GetWorld()->GetSubsystem<UTurnManager>();
+	if (!turnManager) {
+		return;
+	}
+
+	turnManager->Start();
 }
 
 void ALevelGameMode::SpawnUnit(TSubclassOf<ABaseUnit> unitClass, int tileHeight, int tileWidth)

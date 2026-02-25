@@ -56,6 +56,7 @@ protected:
 	void GenerateMap();
 
 	void InitUI();
+	void InitTurnManager();
 	void SpawnUnit(TSubclassOf<ABaseUnit> unitClass, int tileHeight, int tileWidth);
 
 //Debug

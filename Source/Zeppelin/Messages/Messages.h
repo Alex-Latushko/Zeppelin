@@ -13,5 +13,7 @@ struct FMapLoaded{
 	GENERATED_BODY()
 };
 
-
-
+USTRUCT()
+struct FTurnStarted {
+	GENERATED_BODY()
+};
