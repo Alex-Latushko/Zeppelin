@@ -13,6 +13,9 @@ class UInputAction;
 class UInputMappingContext;
 struct FInputActionValue;
 
+//Messages
+struct FMapLoaded;
+
 UCLASS()
 class ZEPPELIN_API ACameraPawn : public APawn
 {

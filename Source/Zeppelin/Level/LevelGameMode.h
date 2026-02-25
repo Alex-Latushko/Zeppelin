@@ -19,8 +19,6 @@ class AEntityOnMap;
 class UNiagaraSystem;
 class ULevelUI;
 
-DECLARE_MULTICAST_DELEGATE(FOnMapLoaded);
-
 /**
  * 
  */
@@ -47,8 +45,6 @@ public:
 
 	void SaveMap() const;
 	void LoadGame();
-
-	FOnMapLoaded OnMapLoaded;
 
 // Debug
 	void ToggleDrawTilesIndexes();

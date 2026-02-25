@@ -11,6 +11,8 @@
 #include "Interfaces/SelectableInterface.h"
 #include "Tiles/BaseTile.h"
 #include "TilesManagers/HexTilesManager.h"
+#include "Messages/MessageBus.h"
+#include "Messages/Messages.h"
 #include "UI/LevelUI.h"
 #include "Utils/SaveUtils.hpp"
 
@@ -144,7 +146,8 @@ void ALevelGameMode::LoadGame() {
 
 	mStartPositionForPlayer = hexTileManager->GetViewpoint();
 
-	OnMapLoaded.Broadcast();
+	FMapLoaded message;
+	UMessageBus::Broadcast(GetWorld(), message);
 }
 
 void ALevelGameMode::BeginPlay()

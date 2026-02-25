@@ -17,6 +17,8 @@
 #include "Tiles/BaseTile.h"
 #include "Interfaces/SelectableInterface.h"
 #include "Level/LevelGameMode.h"
+#include "Messages/MessageBus.h"
+#include "Messages/Messages.h"
 
 // Sets default values
 ACameraPawn::ACameraPawn()
@@ -64,12 +66,7 @@ void ACameraPawn::BeginPlay()
 
 	SetStartPosition();
 
-	auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
-	if (!gameMode) {
-		return;
-	}
-
-	gameMode->OnMapLoaded.AddUObject(this, &ACameraPawn::SetStartPosition);
+	UMessageBus::SubscribeWeakLambda<FMapLoaded>(this, [this](const FMapLoaded& message) {SetStartPosition(); });
 }
 
 void ACameraPawn::MoveForward(const FInputActionValue& inputActionValue)
