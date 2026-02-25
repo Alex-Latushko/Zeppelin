@@ -4,8 +4,13 @@
 #include "UI/LevelUI.h"
 
 #include "Components/Button.h"
+#include "Components/TextBlock.h"
 
 #include "Level/LevelGameMode.h"
+#include "Level/TurnManager.h"
+
+#include "Messages/MessageBus.h"
+#include "Messages/Messages.h"
 
 void ULevelUI::NativeConstruct()
 {
@@ -30,6 +35,17 @@ void ULevelUI::NativeConstruct()
             this,
             &ULevelUI::HandleShowTileIndexesButtonClicked
         );
+    }
+
+    if (CompleteTurnButton) {
+        CompleteTurnButton->OnClicked.AddDynamic(
+            this,
+            &ULevelUI::HandleCompleteTurnButtonClicked
+        );
+    }
+
+    if (TurnNumberTextBlock) {
+        UMessageBus::SubscribeWeakLambda<FTurnStarted>(this, [this](const FTurnStarted& message) {UpdateTurnNumber(); });
     }
 }
 
@@ -61,4 +77,25 @@ void ULevelUI::HandleShowTileIndexesButtonClicked()
     }
 
     levelGameMode->ToggleDrawTilesIndexes();
+}
+
+void ULevelUI::HandleCompleteTurnButtonClicked()
+{
+    auto turnManager = GetWorld()->GetSubsystem<UTurnManager>();
+    if (!turnManager) {
+        return;
+    }
+
+    turnManager->TryToCompleteTurn();
+}
+
+void ULevelUI::UpdateTurnNumber()
+{
+    auto turnManager = GetWorld()->GetSubsystem<UTurnManager>();
+    if (!turnManager) {
+        return;
+    }
+
+    int32 turnNumber = turnManager->GetTurnNumber();
+    TurnNumberTextBlock->SetText(FText::Format(FText::FromString(TEXT("Turn: {0}")), FText::AsNumber(turnNumber)));
 }

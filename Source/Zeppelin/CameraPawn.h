@@ -36,6 +36,7 @@ protected:
 	void OnDoubleClick();
 	void SaveMap();
 	void LoadMap();
+	void CompleteTurn();
 	void SetStartPosition();
 
 public:
@@ -77,6 +78,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* LoadMapAction;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* CompleteTurnAction;
 
 	UPROPERTY(EditAnywhere)
 	float movementSpeed = 200;

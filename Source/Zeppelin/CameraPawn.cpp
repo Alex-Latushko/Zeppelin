@@ -17,6 +17,7 @@
 #include "Tiles/BaseTile.h"
 #include "Interfaces/SelectableInterface.h"
 #include "Level/LevelGameMode.h"
+#include "Level/TurnManager.h"
 #include "Messages/MessageBus.h"
 #include "Messages/Messages.h"
 
@@ -201,6 +202,16 @@ void ACameraPawn::LoadMap()
 	SetActorLocation(gameMode->GetStartPositionForPlayer());
 }
 
+void ACameraPawn::CompleteTurn()
+{
+	auto turnManager = GetWorld()->GetSubsystem<UTurnManager>();
+	if (!turnManager) {
+		return;
+	}
+
+	turnManager->TryToCompleteTurn();
+}
+
 void ACameraPawn::SetStartPosition()
 {
 	auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
@@ -238,5 +249,6 @@ void ACameraPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 	enhancedInputComponent->BindAction(MouseLeftButtonDoubleClickAction, ETriggerEvent::Triggered, this, &ACameraPawn::OnDoubleClick);
 	enhancedInputComponent->BindAction(SaveMapAction, ETriggerEvent::Completed, this, &ACameraPawn::SaveMap);
 	enhancedInputComponent->BindAction(LoadMapAction, ETriggerEvent::Completed, this, &ACameraPawn::LoadMap);
+	enhancedInputComponent->BindAction(CompleteTurnAction, ETriggerEvent::Completed, this, &ACameraPawn::CompleteTurn);
 }
 

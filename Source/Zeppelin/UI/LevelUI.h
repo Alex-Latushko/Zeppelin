@@ -8,6 +8,7 @@
 
 
 class UButton;
+class UTextBlock;
 /**
  *
  */
@@ -28,6 +29,11 @@ protected:
 	UFUNCTION()
 	void HandleShowTileIndexesButtonClicked();
 
+	UFUNCTION()
+	void HandleCompleteTurnButtonClicked();
+
+	void UpdateTurnNumber();
+
 protected:
 	UPROPERTY(meta = (BindWidget))
 	UButton* SaveMapButton;
@@ -37,4 +43,10 @@ protected:
 
 	UPROPERTY(meta = (BindWidget))
 	UButton* ShowTileIndexesButton;
+
+	UPROPERTY(meta = (BindWidget))
+	UButton* CompleteTurnButton;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* TurnNumberTextBlock;
 };
