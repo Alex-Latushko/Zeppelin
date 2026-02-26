@@ -29,6 +29,7 @@ public:
 	void SetNextTileToMove(ABaseTile* nextTile);
 	int GetMovementForTerrain(ETerrainType terrainType) const;
 
+	void CleanMovePath();
 	bool IsUnitMoving() const;
 
 protected:
@@ -45,7 +46,7 @@ protected:
 	ABaseUnit* mOwner;
 
 	UPROPERTY(EditAnywhere)
-	TMap<ETerrainType, int> mMovementPerTerrain;
+	TMap<ETerrainType, int32> mMovementPerTerrain;
 
 	UPROPERTY(EditAnywhere)
 	float movementSpeed = 100;

@@ -7,6 +7,8 @@
 #include "Components/UnitMovementComponent.h"
 #include "Tiles/BaseTile.h"
 
+#include "Messages/Messages.h"
+#include "Messages/MessageBus.h"
 
 ABaseUnit::ABaseUnit() {
 	pointLightComponent = CreateDefaultSubobject<UPointLightComponent>("SelectedMarker");
@@ -39,6 +41,16 @@ void ABaseUnit::SetCurrentTile(ABaseTile* tile)
 	AEntityOnMap::SetCurrentTile(tile);
 }
 
+void ABaseUnit::OnTurnStarted()
+{
+	RestoreActionPoints();
+}
+
+void ABaseUnit::CleanMovePath()
+{
+	mUnitMovementComponent->CleanMovePath();
+}
+
 void ABaseUnit::AddTileToMove(ABaseTile* tile)
 {
 	mUnitMovementComponent->AddTileToMove(tile);
@@ -52,4 +64,50 @@ int ABaseUnit::GetMovementForTerrain(ETerrainType terrainType) const
 bool ABaseUnit::IsPawnMoving() const
 {
 	return mUnitMovementComponent->IsUnitMoving();
+}
+
+int32 ABaseUnit::GetActionPoints() const
+{
+	return mCurrentActionPoints;
+}
+
+bool ABaseUnit::HasActionPoints(int32 value)
+{
+	return mCurrentActionPoints >= value;
+}
+
+void ABaseUnit::RestoreActionPoints()
+{
+	mCurrentActionPoints = GetMaxActionPoints();
+}
+
+void ABaseUnit::ResetAllActionPoints()
+{
+	mCurrentActionPoints = 0;
+}
+
+void ABaseUnit::SpendActionPoints(int32 pointsToSpend)
+{
+	mCurrentActionPoints -= pointsToSpend;
+
+	if (mCurrentActionPoints < 0) {
+		ensureMsgf(false, TEXT("Negative current move points!"));
+		mCurrentActionPoints = 0;
+	}
+}
+
+void ABaseUnit::BeginPlay()
+{
+	Super::BeginPlay();
+
+	UMessageBus::SubscribeWeakLambda<FTurnStarted>(this, [this](const FTurnStarted& message) {OnTurnStarted(); });
+}
+
+int32 ABaseUnit::GetMaxActionPoints() const
+{
+	int32 result = mBaseMaxActionPoints;
+
+	//in future we can add here bonus points from skills or technology
+
+	return result;
 }

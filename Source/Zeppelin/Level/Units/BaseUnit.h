@@ -27,11 +27,25 @@ public:
 	virtual void OnSelected() override;
 	virtual void OnDeselected() override;
 	virtual void SetCurrentTile(ABaseTile* tile) override;
+	virtual void OnTurnStarted();
 
+	void CleanMovePath();
 	void AddTileToMove(ABaseTile* tile);
 	int GetMovementForTerrain(ETerrainType terrainType) const;
 
 	bool IsPawnMoving() const;
+
+	int32 GetActionPoints() const;
+	bool HasActionPoints(int32 value = 1);
+	void RestoreActionPoints();
+	void ResetAllActionPoints();
+	void SpendActionPoints(int32 pointsToSpend);
+
+protected:
+	// Called when the game starts or when spawned
+	virtual void BeginPlay() override;
+
+	int32 GetMaxActionPoints() const;
 
 protected:
 	UPROPERTY(EditAnywhere)
@@ -39,4 +53,10 @@ protected:
 
 	UPROPERTY(EditAnywhere)
 	UUnitMovementComponent* mUnitMovementComponent;
+
+	UPROPERTY(EditAnywhere)
+	int32 mBaseMaxActionPoints;
+
+	UPROPERTY(VisibleAnywhere)
+	int32 mCurrentActionPoints;
 };

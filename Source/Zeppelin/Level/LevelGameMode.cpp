@@ -114,6 +114,7 @@ void ALevelGameMode::TryMoveToTile(ABaseTile* tile)
 	mPathfinding->FindPath(unit, tile, mPath);
 	std::reverse(mPath.begin(), mPath.end());
 
+	unit->CleanMovePath();
 	for (const auto& oneTile : mPath) {
 		unit->AddTileToMove(oneTile);
 	}

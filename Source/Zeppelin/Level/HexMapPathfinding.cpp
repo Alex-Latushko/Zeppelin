@@ -107,7 +107,8 @@ void HexMapPathfinding::ProcessTile(const ABaseUnit* fromPawn, const ABaseTile* 
 			continue;
 		}
 
-		if (fromPawn->GetMovementForTerrain(neighbourTile->GetTerrainType()) == 0) {
+		const int32 movementCost = fromPawn->GetMovementForTerrain(neighbourTile->GetTerrainType());
+		if (movementCost == 0) {
 			continue;
 		}
 
@@ -117,7 +118,7 @@ void HexMapPathfinding::ProcessTile(const ABaseUnit* fromPawn, const ABaseTile* 
 
 		Tile newTileToProcess;
 		newTileToProcess.tileId = neighbourId;
-		newTileToProcess.distanceFromStart = tileToProcess.distanceFromStart + 1;
+		newTileToProcess.distanceFromStart = tileToProcess.distanceFromStart + movementCost;
 		newTileToProcess.distanceToAim = GetDistanceBetweenTiles(mTileMap.GetTileById(newTileToProcess.tileId), toTile);
 		newTileToProcess.totalDistance = newTileToProcess.distanceFromStart + newTileToProcess.distanceToAim;
 		newTileToProcess.idOfParentTile = tileToProcess.tileId;

@@ -49,11 +49,25 @@ void UUnitMovementComponent::SetNextTileToMove(ABaseTile* nextTile)
 	FVector locationToMove = mOwner->GetCurrentTile()->GetActorLocation();
 	locationToMove.Z = currentLocation.Z;
 	mLocationToMove = locationToMove;
+
+	const int32 movementCost = mOwner->GetMovementForTerrain(mTilesToMove.front()->GetTerrainType());
+	mOwner->SpendActionPoints(movementCost);
 }
 
 int UUnitMovementComponent::GetMovementForTerrain(ETerrainType terrainType) const
 {
 	return mMovementPerTerrain[terrainType];
+}
+
+void UUnitMovementComponent::CleanMovePath()
+{
+	if (isMoving) {
+		return;
+	}
+
+	mLocationToMove = mOwner->GetActorLocation();
+	std::queue<ABaseTile*> emptyQueue;
+	mTilesToMove.swap(emptyQueue);
 }
 
 bool UUnitMovementComponent::IsUnitMoving() const
@@ -86,6 +100,12 @@ void UUnitMovementComponent::Move(float DeltaTime)
 	const FVector currentLocation = mOwner->GetActorLocation();
 	if (currentLocation.Equals(mLocationToMove)) {
 		if (mTilesToMove.empty()) {
+			isMoving = false;
+			return;
+		}
+
+		const int32 movementCost = mOwner->GetMovementForTerrain(mTilesToMove.front()->GetTerrainType());
+		if (!mOwner->HasActionPoints(movementCost)) {
 			isMoving = false;
 			return;
 		}
