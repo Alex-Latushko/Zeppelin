@@ -57,7 +57,10 @@ protected:
 
 	void InitUI();
 	void InitTurnManager();
+	void InitSubcriptions();
 	void SpawnUnit(TSubclassOf<ABaseUnit> unitClass, int tileHeight, int tileWidth);
+
+	void UpdateUIForSelectedEntity();
 
 //Debug
 	void DrawZeppelinNeighbours() const;

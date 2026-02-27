@@ -36,16 +36,19 @@ public:
 	bool IsPawnMoving() const;
 
 	int32 GetActionPoints() const;
+	int32 GetMaxActionPoints() const;
 	bool HasActionPoints(int32 value = 1);
 	void RestoreActionPoints();
 	void ResetAllActionPoints();
 	void SpendActionPoints(int32 pointsToSpend);
 
+	FText GetUnitName() const;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
-	int32 GetMaxActionPoints() const;
+	void SetCurrentActionPoints(int32 value);
 
 protected:
 	UPROPERTY(EditAnywhere)
@@ -59,4 +62,7 @@ protected:
 
 	UPROPERTY(VisibleAnywhere)
 	int32 mCurrentActionPoints;
+
+	UPROPERTY(EditAnywhere)
+	FText mName;
 };

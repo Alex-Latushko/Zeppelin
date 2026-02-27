@@ -73,6 +73,8 @@ void ALevelGameMode::SetSelectedEntity(AEntityOnMap* newEntity)
 	if (mSelectedEntity) {
 		mSelectedEntity->OnSelected();
 	}
+
+	UpdateUIForSelectedEntity();
 }
 
 AEntityOnMap* ALevelGameMode::GetSelectedEntity() const
@@ -164,6 +166,8 @@ void ALevelGameMode::BeginPlay()
 
 	InitUI();
 	InitTurnManager();
+
+	InitSubcriptions();
 }
 
 void ALevelGameMode::GenerateMap()
@@ -198,6 +202,15 @@ void ALevelGameMode::InitTurnManager()
 	turnManager->Start();
 }
 
+void ALevelGameMode::InitSubcriptions()
+{
+	UMessageBus::SubscribeWeakLambda<FUnitActionPointChanged>(this, [this](const FUnitActionPointChanged& message) {
+			if (message.mUnit == mSelectedEntity) {
+				UpdateUIForSelectedEntity();
+			}
+		});
+}
+
 void ALevelGameMode::SpawnUnit(TSubclassOf<ABaseUnit> unitClass, int tileHeight, int tileWidth)
 {
 	ABaseTile* tileToSpawn = mTileMap.GetTile(tileHeight, tileHeight);
@@ -209,6 +222,14 @@ void ALevelGameMode::SpawnUnit(TSubclassOf<ABaseUnit> unitClass, int tileHeight,
 	ABaseUnit* newUnit = GetWorld()->SpawnActor<ABaseUnit>(unitClass, FVector(locationToSpawn.X, locationToSpawn.Y, 50), FRotator::ZeroRotator);
 	newUnit->SetCurrentTile(tileToSpawn);
 	mUnits.Add(newUnit);
+}
+
+void ALevelGameMode::UpdateUIForSelectedEntity()
+{
+	const ABaseUnit* unit = Cast<ABaseUnit>(mSelectedEntity);
+	if (unit) {
+		mLevelUIWidget->InitUnitActionsPanelWithUnit(unit);
+	}
 }
 
 void ALevelGameMode::DrawZeppelinNeighbours() const

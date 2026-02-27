@@ -78,22 +78,25 @@ bool ABaseUnit::HasActionPoints(int32 value)
 
 void ABaseUnit::RestoreActionPoints()
 {
-	mCurrentActionPoints = GetMaxActionPoints();
+	SetCurrentActionPoints(GetMaxActionPoints());
 }
 
 void ABaseUnit::ResetAllActionPoints()
 {
-	mCurrentActionPoints = 0;
+	SetCurrentActionPoints(0);
 }
 
 void ABaseUnit::SpendActionPoints(int32 pointsToSpend)
 {
-	mCurrentActionPoints -= pointsToSpend;
+	int32 currentPoints = GetActionPoints();
+	currentPoints -= pointsToSpend;
 
-	if (mCurrentActionPoints < 0) {
-		ensureMsgf(false, TEXT("Negative current move points!"));
-		mCurrentActionPoints = 0;
-	}
+	SetCurrentActionPoints(currentPoints);
+}
+
+FText ABaseUnit::GetUnitName() const
+{
+	return mName;
 }
 
 void ABaseUnit::BeginPlay()
@@ -101,6 +104,20 @@ void ABaseUnit::BeginPlay()
 	Super::BeginPlay();
 
 	UMessageBus::SubscribeWeakLambda<FTurnStarted>(this, [this](const FTurnStarted& message) {OnTurnStarted(); });
+}
+
+void ABaseUnit::SetCurrentActionPoints(int32 value)
+{
+	mCurrentActionPoints = value;
+
+	if (mCurrentActionPoints < 0) {
+		ensureMsgf(false, TEXT("Negative current move points!"));
+		mCurrentActionPoints = 0;
+	}
+
+	FUnitActionPointChanged message;
+	message.mUnit = this;
+	UMessageBus::Broadcast(GetWorld(), message);
 }
 
 int32 ABaseUnit::GetMaxActionPoints() const

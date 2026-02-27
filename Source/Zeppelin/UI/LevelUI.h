@@ -6,9 +6,12 @@
 #include "Blueprint/UserWidget.h"
 #include "LevelUI.generated.h"
 
-
 class UButton;
 class UTextBlock;
+class UUnitActionsPanel;
+
+class ABaseUnit;
+
 /**
  *
  */
@@ -16,6 +19,9 @@ UCLASS()
 class ZEPPELIN_API ULevelUI : public UUserWidget
 {
 	GENERATED_BODY()
+
+public:
+	void InitUnitActionsPanelWithUnit(const ABaseUnit* unit);
 
 protected:
 	virtual void NativeConstruct() override;
@@ -49,4 +55,7 @@ protected:
 
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* TurnNumberTextBlock;
+
+	UPROPERTY(meta = (BindWidget))
+	UUnitActionsPanel* UnitActionsPanel;
 };

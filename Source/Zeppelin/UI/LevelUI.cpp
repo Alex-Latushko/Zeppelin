@@ -12,6 +12,16 @@
 #include "Messages/MessageBus.h"
 #include "Messages/Messages.h"
 
+#include "UI/UnitActionsPanel.h"
+
+void ULevelUI::InitUnitActionsPanelWithUnit(const ABaseUnit* unit)
+{
+    if (unit && UnitActionsPanel) {
+        UnitActionsPanel->SetVisibility(ESlateVisibility::Visible);
+        UnitActionsPanel->InitWithUnit(unit);
+    }
+}
+
 void ULevelUI::NativeConstruct()
 {
     Super::NativeConstruct();

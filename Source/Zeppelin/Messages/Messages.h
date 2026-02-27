@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Messages.generated.h"
 
+class ABaseUnit;
 /**
  * 
  */
@@ -16,4 +17,11 @@ struct FMapLoaded{
 USTRUCT()
 struct FTurnStarted {
 	GENERATED_BODY()
+};
+
+USTRUCT()
+struct FUnitActionPointChanged {
+	GENERATED_BODY()
+
+	ABaseUnit* mUnit;
 };
