@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 
 #include "Level/EntityOnMap.h"
+
 #include "TilesManagers/TerrainType.h"
 
 #include "BaseUnit.generated.h"
@@ -13,6 +14,8 @@ class UPointLightComponent;
 
 class UUnitMovementComponent;
 class ABaseTile;
+class UUnitActionsList;
+class UUnitAction;
 /**
  * 
  */
@@ -43,12 +46,14 @@ public:
 	void SpendActionPoints(int32 pointsToSpend);
 
 	FText GetUnitName() const;
+	const TArray<UUnitAction*>& GetUnitActions() const;
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
 	void SetCurrentActionPoints(int32 value);
+	void InitActions();
 
 protected:
 	UPROPERTY(EditAnywhere)
@@ -63,6 +68,11 @@ protected:
 	UPROPERTY(VisibleAnywhere)
 	int32 mCurrentActionPoints;
 
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditDefaultsOnly)
 	FText mName;
+
+	UPROPERTY(EditDefaultsOnly)
+	UUnitActionsList* mActionList;
+
+	TArray<UUnitAction*> mActions;
 };

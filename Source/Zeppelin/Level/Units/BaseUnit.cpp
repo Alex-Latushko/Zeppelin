@@ -2,6 +2,9 @@
 
 
 #include "Level/Units/BaseUnit.h"
+
+#include "Level/UnitActions/UnitAction.h"
+#include "Level/UnitActions/UnitActionsList.h"
 #include "Components/PointLightComponent.h"
 
 #include "Components/UnitMovementComponent.h"
@@ -99,9 +102,16 @@ FText ABaseUnit::GetUnitName() const
 	return mName;
 }
 
+const TArray<UUnitAction*>& ABaseUnit::GetUnitActions() const
+{
+	return mActions;
+}
+
 void ABaseUnit::BeginPlay()
 {
 	Super::BeginPlay();
+
+	InitActions();
 
 	UMessageBus::SubscribeWeakLambda<FTurnStarted>(this, [this](const FTurnStarted& message) {OnTurnStarted(); });
 }
@@ -118,6 +128,20 @@ void ABaseUnit::SetCurrentActionPoints(int32 value)
 	FUnitActionPointChanged message;
 	message.mUnit = this;
 	UMessageBus::Broadcast(GetWorld(), message);
+}
+
+void ABaseUnit::InitActions()
+{
+	if (!mActionList) {
+		ensureMsgf(false, TEXT("Add unit actions list to the unit %s"), *GetUnitName().ToString());
+		return;
+	}
+
+	for (auto& actionClass : mActionList->UnitActions) {
+		UUnitAction* action = NewObject<UUnitAction>(this, actionClass);
+		action->Initialize(this);
+		mActions.Add(action);
+	}
 }
 
 int32 ABaseUnit::GetMaxActionPoints() const
