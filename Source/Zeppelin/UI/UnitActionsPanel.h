@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/ButtonForUnitAction.h"
 #include "UnitActionsPanel.generated.h"
 
 
@@ -32,6 +33,9 @@ protected:
 
 	UPROPERTY(meta = (BindWidget))
 	UWrapBox* UnitActionsWrapBox;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<UButtonForUnitAction> ButtonWithIconClass;
 
 	const FString mActionPointsText = TEXT("Action points : ");
 
