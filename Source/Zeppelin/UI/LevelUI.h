@@ -4,6 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+
+#include "Level/ResourceType.h"
+
 #include "LevelUI.generated.h"
 
 class UButton;
@@ -39,6 +42,7 @@ protected:
 	void HandleCompleteTurnButtonClicked();
 
 	void UpdateTurnNumber();
+	void UpdateResourcesAmounts();
 
 protected:
 	UPROPERTY(meta = (BindWidget))
@@ -58,4 +62,21 @@ protected:
 
 	UPROPERTY(meta = (BindWidget))
 	UUnitActionsPanel* UnitActionsPanel;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* FoodAmountTextBlock;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* WoodAmountTextBlock;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* MetalAmountTextBlock;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* SpiceAmountTextBlock;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* GoldAmountTextBlock;
+
+	TMap<EResourceType, UTextBlock*> mResourceTextBlocks;
 };

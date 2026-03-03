@@ -8,6 +8,7 @@
 
 #include "Level/LevelGameMode.h"
 #include "Level/TurnManager.h"
+#include "Level/LevelInventory.h"
 
 #include "Messages/MessageBus.h"
 #include "Messages/Messages.h"
@@ -55,8 +56,17 @@ void ULevelUI::NativeConstruct()
     }
 
     if (TurnNumberTextBlock) {
-        UMessageBus::SubscribeWeakLambda<FTurnStarted>(this, [this](const FTurnStarted& message) {UpdateTurnNumber(); });
+        UMessageBus::SubscribeWeakLambda<FTurnStarted>(this, [this](const FTurnStarted& message) {UpdateTurnNumber();});
     }
+
+    mResourceTextBlocks.Add(EResourceType::Food, FoodAmountTextBlock);
+    mResourceTextBlocks.Add(EResourceType::Wood, WoodAmountTextBlock);
+    mResourceTextBlocks.Add(EResourceType::Metal, MetalAmountTextBlock);
+    mResourceTextBlocks.Add(EResourceType::Spice, SpiceAmountTextBlock);
+    mResourceTextBlocks.Add(EResourceType::Gold, GoldAmountTextBlock);
+
+    UpdateResourcesAmounts();
+    UMessageBus::SubscribeWeakLambda<FResourceAmountChanged>(this, [this](const FResourceAmountChanged& message) {UpdateResourcesAmounts();});
 }
 
 void ULevelUI::HandleSaveMapButtonClicked()
@@ -108,4 +118,20 @@ void ULevelUI::UpdateTurnNumber()
 
     int32 turnNumber = turnManager->GetTurnNumber();
     TurnNumberTextBlock->SetText(FText::Format(FText::FromString(TEXT("Turn: {0}")), FText::AsNumber(turnNumber)));
+}
+
+void ULevelUI::UpdateResourcesAmounts()
+{
+    auto levelInventory = GetWorld()->GetSubsystem<ULevelInventory>();
+    if (!levelInventory) {
+        return;
+    }
+
+    for (const auto& pair : mResourceTextBlocks) {
+        if (!pair.Value) {
+            continue;
+        }
+
+        pair.Value->SetText(FText::AsNumber(levelInventory->GetResource(pair.Key)));
+    }
 }

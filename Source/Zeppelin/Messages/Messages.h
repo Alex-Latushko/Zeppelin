@@ -25,3 +25,8 @@ struct FUnitActionPointChanged {
 
 	ABaseUnit* mUnit;
 };
+
+USTRUCT()
+struct FResourceAmountChanged {
+	GENERATED_BODY()
+};
