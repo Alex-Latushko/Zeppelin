@@ -13,6 +13,8 @@ class UInputAction;
 class UInputMappingContext;
 struct FInputActionValue;
 
+class ABaseTile;
+
 //Messages
 struct FMapLoaded;
 
@@ -39,6 +41,9 @@ protected:
 	void CompleteTurn();
 	void SetStartPosition();
 
+	ABaseTile* GetTileUnderCursor() const;
+	void ProcessHexFrame();
+
 public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -48,6 +53,12 @@ public:
 
 protected:
 	USceneComponent* rootComponent;
+
+	APlayerController* mPlayerController;
+
+	AActor* mHexFrame;
+
+	ABaseTile* mCurrentTile;
 
 	UPROPERTY(EditAnywhere)
 	USpringArmComponent* springArmComponent;
@@ -81,6 +92,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* CompleteTurnAction;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<AActor> HexFrameClass;
 
 	UPROPERTY(EditAnywhere)
 	float movementSpeed = 200;

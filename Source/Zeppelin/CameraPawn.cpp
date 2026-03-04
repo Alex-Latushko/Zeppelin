@@ -47,6 +47,8 @@ void ACameraPawn::BeginPlay()
 		return;
 	}
 
+	mPlayerController = playerController;
+
 	playerController->bShowMouseCursor = true;
 	playerController->bEnableClickEvents = true;
 	playerController->bEnableMouseOverEvents = true;
@@ -64,6 +66,16 @@ void ACameraPawn::BeginPlay()
 	}
 
 	subsystem->AddMappingContext(inputMappingContext, 0);
+
+	if (HexFrameClass) {
+		mHexFrame = GetWorld()->SpawnActor<AActor>(HexFrameClass, FVector::ZeroVector, FRotator::ZeroRotator);
+		mHexFrame->SetActorHiddenInGame(true);
+
+	}
+	else {
+		ensureMsgf(false, TEXT("Need to set up Hex Frame actor!"));
+	}
+
 
 	SetStartPosition();
 
@@ -109,31 +121,8 @@ void ACameraPawn::Zoom(const FInputActionValue& inputActionValue)
 
 void ACameraPawn::OnTileClick()
 {
-	APlayerController* playerController = Cast<APlayerController>(Controller);
-	if (!playerController) {
-		return;
-	}
-
-	FHitResult hitResult;
-	bool isHit = playerController->GetHitResultUnderCursor(ECC_GameTraceChannel1, false, hitResult);
-	if (!isHit) {
-		return;
-	}
-
-	AActor* hitActor = hitResult.GetActor();
-	if (!hitActor) {
-		return;
-	}
-
-	ISelectableInterface* clickedInterface = Cast<ISelectableInterface>(hitActor);
-	if (!clickedInterface) 
-	{
-		return;
-	}
-
-	ABaseTile* baseTile = Cast<ABaseTile>(hitActor);
-	if (!baseTile)
-	{
+	ABaseTile* baseTile = GetTileUnderCursor();
+	if (!baseTile) {
 		return;
 	}
 
@@ -222,12 +211,61 @@ void ACameraPawn::SetStartPosition()
 	SetActorLocation(gameMode->GetStartPositionForPlayer());
 }
 
+ABaseTile* ACameraPawn::GetTileUnderCursor() const
+{
+	FHitResult hitResult;
+	bool isHit = mPlayerController->GetHitResultUnderCursor(ECC_GameTraceChannel1, false, hitResult);
+	if (!isHit) {
+		return nullptr;
+	}
+
+	AActor* hitActor = hitResult.GetActor();
+	if (!hitActor) {
+		return nullptr;
+	}
+
+	ISelectableInterface* clickedInterface = Cast<ISelectableInterface>(hitActor);
+	if (!clickedInterface)
+	{
+		return nullptr;
+	}
+
+	return Cast<ABaseTile>(hitActor);
+}
+
+void ACameraPawn::ProcessHexFrame()
+{
+	if (!mHexFrame) {
+		return;
+	}
+
+	ABaseTile* baseTile = GetTileUnderCursor();
+	if (!baseTile) {
+		mHexFrame->SetActorHiddenInGame(true);
+		mCurrentTile = nullptr;
+		return;
+	}
+
+	if (mCurrentTile == baseTile) {
+		return;
+	}
+
+	mCurrentTile = baseTile;
+	FVector frameLocation = mCurrentTile->GetActorLocation();
+	frameLocation.X -= 5 ;
+	frameLocation.Z = 20;
+
+	mHexFrame->SetActorHiddenInGame(false);
+	mHexFrame->SetActorLocation(frameLocation);
+}
+
 
 // Called every frame
 void ACameraPawn::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	ProcessHexFrame();
 }
 
 // Called to bind functionality to input
