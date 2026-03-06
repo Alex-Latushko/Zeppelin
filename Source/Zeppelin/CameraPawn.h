@@ -14,6 +14,7 @@ class UInputMappingContext;
 struct FInputActionValue;
 
 class ABaseTile;
+class UMouseInputModeManager;
 
 //Messages
 struct FMapLoaded;
@@ -34,15 +35,12 @@ protected:
 	void MoveForward(const FInputActionValue& inputActionValue);
 	void MoveRight(const FInputActionValue& inputActionValue);
 	void Zoom(const FInputActionValue& inputActionValue);
-	void OnTileClick();
-	void OnDoubleClick();
+	void OnLeftButtonClicked();
+	void OnRightButtonClicked();
 	void SaveMap();
 	void LoadMap();
 	void CompleteTurn();
 	void SetStartPosition();
-
-	ABaseTile* GetTileUnderCursor() const;
-	void ProcessHexFrame();
 
 public:
 	// Called every frame
@@ -56,9 +54,8 @@ protected:
 
 	APlayerController* mPlayerController;
 
-	AActor* mHexFrame;
-
-	ABaseTile* mCurrentTile;
+	UPROPERTY()
+	UMouseInputModeManager* mMouseInputModeManager;
 
 	UPROPERTY(EditAnywhere)
 	USpringArmComponent* springArmComponent;
@@ -79,10 +76,10 @@ protected:
 	UInputAction* ZoomAction;
 
 	UPROPERTY(EditAnywhere, Category = "Input")
-	UInputAction* MouseLeftButtonClickAction;
+	UInputAction* PrimaryClickAction;
 
 	UPROPERTY(EditAnywhere, Category = "Input")
-	UInputAction* MouseLeftButtonDoubleClickAction;
+	UInputAction* SecondaryClickAction;
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* SaveMapAction;
@@ -92,9 +89,6 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* CompleteTurnAction;
-
-	UPROPERTY(EditDefaultsOnly)
-	TSubclassOf<AActor> HexFrameClass;
 
 	UPROPERTY(EditAnywhere)
 	float movementSpeed = 200;

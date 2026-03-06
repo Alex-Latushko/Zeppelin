@@ -18,6 +18,7 @@
 #include "Interfaces/SelectableInterface.h"
 #include "Level/LevelGameMode.h"
 #include "Level/TurnManager.h"
+#include "Level/Input/MouseInputModeManager.h"
 #include "Messages/MessageBus.h"
 #include "Messages/Messages.h"
 
@@ -57,8 +58,6 @@ void ACameraPawn::BeginPlay()
 	if (!localPlayer) {
 		return;
 	}
-	UEnhancedInputComponent;
-
 
 	UEnhancedInputLocalPlayerSubsystem* subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(localPlayer);
 	if (!subsystem) {
@@ -67,14 +66,11 @@ void ACameraPawn::BeginPlay()
 
 	subsystem->AddMappingContext(inputMappingContext, 0);
 
-	if (HexFrameClass) {
-		mHexFrame = GetWorld()->SpawnActor<AActor>(HexFrameClass, FVector::ZeroVector, FRotator::ZeroRotator);
-		mHexFrame->SetActorHiddenInGame(true);
-
+	mMouseInputModeManager = ULocalPlayer::GetSubsystem<UMouseInputModeManager>(localPlayer);
+	if (!mMouseInputModeManager) {
+		ensureMsgf(false, TEXT("MouseInputModeManager not set up!"));
 	}
-	else {
-		ensureMsgf(false, TEXT("Need to set up Hex Frame actor!"));
-	}
+	mMouseInputModeManager->Init(playerController);
 
 
 	SetStartPosition();
@@ -119,57 +115,6 @@ void ACameraPawn::Zoom(const FInputActionValue& inputActionValue)
 	springArmComponent->TargetArmLength = currentArmLength;
 }
 
-void ACameraPawn::OnTileClick()
-{
-	ABaseTile* baseTile = GetTileUnderCursor();
-	if (!baseTile) {
-		return;
-	}
-
-	if (baseTile->IsTileEmpty()) {
-		return;
-	}
-
-	auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
-	if (!gameMode) {
-		return;
-	}
-
-	gameMode->SelectTile(baseTile);
-}
-
-void ACameraPawn::OnDoubleClick()
-{
-	APlayerController* playerController = Cast<APlayerController>(Controller);
-	if (!playerController) {
-		return;
-	}
-
-	FHitResult hitResult;
-	bool isHit = playerController->GetHitResultUnderCursor(ECC_GameTraceChannel1, false, hitResult);
-	if (!isHit) {
-		return;
-	}
-
-	AActor* hitActor = hitResult.GetActor();
-	if (!hitActor) {
-		return;
-	}
-
-	ABaseTile* clickedTile = Cast<ABaseTile>(hitActor);
-	if (!clickedTile)
-	{
-		return;
-	}
-
-	auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
-	if (!gameMode) {
-		return;
-	}
-
-	gameMode->TryMoveToTile(clickedTile);
-}
-
 void ACameraPawn::SaveMap()
 {
 	const auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
@@ -211,61 +156,28 @@ void ACameraPawn::SetStartPosition()
 	SetActorLocation(gameMode->GetStartPositionForPlayer());
 }
 
-ABaseTile* ACameraPawn::GetTileUnderCursor() const
+void ACameraPawn::OnLeftButtonClicked()
 {
-	FHitResult hitResult;
-	bool isHit = mPlayerController->GetHitResultUnderCursor(ECC_GameTraceChannel1, false, hitResult);
-	if (!isHit) {
-		return nullptr;
+	if (mMouseInputModeManager) {
+		mMouseInputModeManager->OnLeftButtonClicked();
 	}
-
-	AActor* hitActor = hitResult.GetActor();
-	if (!hitActor) {
-		return nullptr;
-	}
-
-	ISelectableInterface* clickedInterface = Cast<ISelectableInterface>(hitActor);
-	if (!clickedInterface)
-	{
-		return nullptr;
-	}
-
-	return Cast<ABaseTile>(hitActor);
 }
 
-void ACameraPawn::ProcessHexFrame()
+void ACameraPawn::OnRightButtonClicked()
 {
-	if (!mHexFrame) {
-		return;
+	if (mMouseInputModeManager) {
+		mMouseInputModeManager->OnRightButtonClicked();
 	}
-
-	ABaseTile* baseTile = GetTileUnderCursor();
-	if (!baseTile) {
-		mHexFrame->SetActorHiddenInGame(true);
-		mCurrentTile = nullptr;
-		return;
-	}
-
-	if (mCurrentTile == baseTile) {
-		return;
-	}
-
-	mCurrentTile = baseTile;
-	FVector frameLocation = mCurrentTile->GetActorLocation();
-	frameLocation.X -= 5 ;
-	frameLocation.Z = 20;
-
-	mHexFrame->SetActorHiddenInGame(false);
-	mHexFrame->SetActorLocation(frameLocation);
 }
-
 
 // Called every frame
 void ACameraPawn::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	ProcessHexFrame();
+	if (mMouseInputModeManager) {
+		mMouseInputModeManager->OnTick(DeltaTime);
+	}
 }
 
 // Called to bind functionality to input
@@ -283,8 +195,8 @@ void ACameraPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 	enhancedInputComponent->BindAction(moveRightAction, ETriggerEvent::Triggered, this, &ACameraPawn::MoveRight);
 	enhancedInputComponent->BindAction(ZoomAction, ETriggerEvent::Triggered, this, &ACameraPawn::Zoom);
 
-	enhancedInputComponent->BindAction(MouseLeftButtonClickAction, ETriggerEvent::Triggered, this, &ACameraPawn::OnTileClick);
-	enhancedInputComponent->BindAction(MouseLeftButtonDoubleClickAction, ETriggerEvent::Triggered, this, &ACameraPawn::OnDoubleClick);
+	enhancedInputComponent->BindAction(PrimaryClickAction, ETriggerEvent::Completed, this, &ACameraPawn::OnLeftButtonClicked);
+	enhancedInputComponent->BindAction(SecondaryClickAction, ETriggerEvent::Completed, this, &ACameraPawn::OnRightButtonClicked);
 	enhancedInputComponent->BindAction(SaveMapAction, ETriggerEvent::Completed, this, &ACameraPawn::SaveMap);
 	enhancedInputComponent->BindAction(LoadMapAction, ETriggerEvent::Completed, this, &ACameraPawn::LoadMap);
 	enhancedInputComponent->BindAction(CompleteTurnAction, ETriggerEvent::Completed, this, &ACameraPawn::CompleteTurn);
