@@ -6,6 +6,8 @@
 #include "Level/Input/MouseModes/BaseMouseInputMode.h"
 #include "MouseInputModeDefault.generated.h"
 
+class AHexFrame;
+
 /**
  *
  */
@@ -15,6 +17,8 @@ class ZEPPELIN_API UMouseInputModeDefault : public UBaseMouseInputMode
 	GENERATED_BODY()
 
 public:
+	UMouseInputModeDefault();
+
 	virtual void OnLeftButtonClicked() override;
 	virtual void OnRightButtonClicked() override;
 	virtual void OnTick(float deltaTime) override;
@@ -26,5 +30,5 @@ protected:
 
 protected:
 	ABaseTile* mCurrentTile;
-	AActor* mHexFrame;
+	AHexFrame* mHexFrame;
 };

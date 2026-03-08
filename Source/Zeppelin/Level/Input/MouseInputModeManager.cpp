@@ -11,6 +11,7 @@
 #include "Level/Input/MouseModes/MouseInputModeMoveUnit.h"
 
 #include "Level/LevelGameMode.h"
+#include "Level/HexFrame.h"
 #include "Settings/InteractionSettings.h"
 #include "Tiles/BaseTile.h"
 
@@ -21,20 +22,15 @@ void UMouseInputModeManager::Initialize(FSubsystemCollectionBase& Collection)
 	mInputModes.Add(EMouseInputModeType::UnloadUnit, NewObject<UMouseInputModeUnloadUnit>(this));
 	mInputModes.Add(EMouseInputModeType::MoveUnit, NewObject<UMouseInputModeMoveUnit>(this));
 
-	for (auto[key, inputMode] : mInputModes) {
-		inputMode->InitMode(this);
-	}
+	InitDataFromAsset();
+	//TODO destroy BaseHexFrame when leaving the level
 }
 
 void UMouseInputModeManager::Init(APlayerController* controller)
 {
 	mPlayerController = controller;
 
-	InitBaseHexFrame();
-
 	SetMode(EMouseInputModeType::Default);
-
-	//TODO destroy BaseHexFrame when leaving the level
 }
 
 void UMouseInputModeManager::OnLeftButtonPressed()
@@ -97,12 +93,12 @@ APlayerController* UMouseInputModeManager::GetPlayerController() const
 	return mPlayerController;
 }
 
-AActor* UMouseInputModeManager::GetBaseHexFrame()
+AHexFrame* UMouseInputModeManager::GetBaseHexFrame()
 {
 	return mBaseHexFrame;
 }
 
-void UMouseInputModeManager::InitBaseHexFrame()
+void UMouseInputModeManager::InitDataFromAsset()
 {
 	const UInteractionSettings* settings = GetDefault<UInteractionSettings>();
 	if (!settings) {
@@ -116,6 +112,10 @@ void UMouseInputModeManager::InitBaseHexFrame()
 	}
 	auto dataAsset = settings->mMouseInputModeDataAsset.LoadSynchronous();
 
-	mBaseHexFrame = GetWorld()->SpawnActor<AActor>(dataAsset->DefaultHexFrameClass, FVector::ZeroVector, FRotator::ZeroRotator);
+	mBaseHexFrame = GetWorld()->SpawnActor<AHexFrame>(dataAsset->DefaultHexFrameClass, FVector::ZeroVector, FRotator::ZeroRotator);
 	mBaseHexFrame->SetActorHiddenInGame(true);
+
+	for (auto [key, inputMode] : mInputModes) {
+		inputMode->InitMode(this, dataAsset);
+	}
 }

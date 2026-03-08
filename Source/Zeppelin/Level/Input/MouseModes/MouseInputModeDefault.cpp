@@ -5,7 +5,13 @@
 
 #include "Level/Input/MouseInputModeManager.h"
 #include "Level/LevelGameMode.h"
+#include "Level/HexFrame.h"
 #include "Tiles/BaseTile.h"
+
+UMouseInputModeDefault::UMouseInputModeDefault()
+{
+	mModeType = EMouseInputModeType::Default;
+}
 
 void UMouseInputModeDefault::OnLeftButtonClicked()
 {

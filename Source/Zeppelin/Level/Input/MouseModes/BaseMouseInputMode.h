@@ -4,10 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "UObject/NoExportTypes.h"
+#include "Level/Input/MouseModes/MouseInputModeType.h"
 #include "BaseMouseInputMode.generated.h"
 
 class UMouseInputModeManager;
 class ABaseTile;
+class UMouseInputModeDataAsset;
 
 /**
  *
@@ -24,12 +26,13 @@ public:
     virtual void OnRightButtonClicked() {};
     virtual void OnTick(float deltaTime) {};
 
-    virtual void InitMode(UMouseInputModeManager* modeManager);
+    virtual void InitMode(UMouseInputModeManager* modeManager, UMouseInputModeDataAsset* dataAsset);
     virtual void EnterMode(APlayerController* playerController);
     virtual void ExitMode();
 
 protected:
     ABaseTile* GetTileUnderCursor() const;
+
 
 protected:
     UPROPERTY()
@@ -37,4 +40,9 @@ protected:
 
     UPROPERTY()
     APlayerController* mPlayerController;
+
+    EMouseInputModeType mModeType;
+
+    FLinearColor mInactiveTileColor;
+    FLinearColor mActiveTileColor;
 };

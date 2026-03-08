@@ -17,6 +17,7 @@ class UMouseInputModeLoadUnit;
 class UMouseInputModeUnloadUnit;
 
 class ABaseTile;
+class AHexFrame;
 
 /**
  *
@@ -41,10 +42,10 @@ public:
 	ABaseTile* GetTileUnderCursor() const;
 
 	APlayerController* GetPlayerController() const;
-	AActor* GetBaseHexFrame();
+	AHexFrame* GetBaseHexFrame();
 
 protected:
-	void InitBaseHexFrame();
+	void InitDataFromAsset();
 
 protected:
 	UPROPERTY()
@@ -57,5 +58,5 @@ protected:
 	TMap<EMouseInputModeType, UBaseMouseInputMode*> mInputModes;
 
 	UPROPERTY()
-	AActor* mBaseHexFrame;
+	AHexFrame* mBaseHexFrame;
 };
