@@ -13,6 +13,7 @@
 class UPointLightComponent;
 
 class UUnitMovementComponent;
+class UTransportComponent;
 class ABaseTile;
 class UUnitActionsList;
 class UUnitAction;
@@ -48,6 +49,10 @@ public:
 	FText GetUnitName() const;
 	const TArray<UUnitAction*>& GetUnitActions() const;
 
+	void SetCurrentTransport(ABaseUnit* transportUnit);
+	UTransportComponent* GetTransportComponent();
+	bool HasTransportComponent();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -74,5 +79,8 @@ protected:
 	UPROPERTY(EditDefaultsOnly)
 	UUnitActionsList* mActionList;
 
+	UPROPERTY()
 	TArray<UUnitAction*> mActions;
+
+	ABaseUnit* mCurrentTransport;
 };

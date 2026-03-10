@@ -15,6 +15,9 @@
 #include "Settings/InteractionSettings.h"
 #include "Tiles/BaseTile.h"
 
+#include "Messages/Messages.h"
+#include "Messages/MessageBus.h"
+
 void UMouseInputModeManager::Initialize(FSubsystemCollectionBase& Collection)
 {
 	mInputModes.Add(EMouseInputModeType::Default, NewObject<UMouseInputModeDefault>(this));
@@ -31,6 +34,11 @@ void UMouseInputModeManager::Init(APlayerController* controller)
 	mPlayerController = controller;
 
 	SetMode(EMouseInputModeType::Default);
+
+	// TODO correct dirty hack with mBaseHexFrame!
+	UMessageBus::SubscribeWeakLambda<FSetMouseInputMode>(mBaseHexFrame, [this](const FSetMouseInputMode& message) {
+		SetMode(message.newModeType);
+	});
 }
 
 void UMouseInputModeManager::OnLeftButtonPressed()

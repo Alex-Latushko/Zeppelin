@@ -43,6 +43,7 @@ protected:
 
 	void UpdateTurnNumber();
 	void UpdateResourcesAmounts();
+	void HideUnitActionsPanel();
 
 protected:
 	UPROPERTY(meta = (BindWidget))

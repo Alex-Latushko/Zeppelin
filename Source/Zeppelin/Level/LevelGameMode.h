@@ -15,6 +15,7 @@ class ISelectableInterface;
 class ABaseTile;
 class AHexTilesManager;
 class AEntityOnMap;
+class ABaseUnit;
 
 class UNiagaraSystem;
 class ULevelUI;
@@ -38,6 +39,7 @@ public:
 	void SelectTile(ABaseTile* tile);
 	void SetSelectedEntity(AEntityOnMap* newEntity);
 	AEntityOnMap* GetSelectedEntity() const;
+	ABaseUnit* GetSelectedUnit() const;
 	void TryMoveToTile(ABaseTile* tile);
 	const TileMap& GetTileMap() const;
 
@@ -46,8 +48,13 @@ public:
 	void SaveMap() const;
 	void LoadGame();
 
+	void GetNeighbourTilesId(int32 tileId, std::array<int32, 6>& neighboursIds);
+	// distance in the grid units
+	int32 GetDistanceBetweenTiles(const ABaseTile* fromTile, const ABaseTile* toTile) const;
+
 // Debug
 	void ToggleDrawTilesIndexes();
+	void DrawDistanceToSelectedEntityTile(ABaseTile* fromTile);
 //
 	
 protected:

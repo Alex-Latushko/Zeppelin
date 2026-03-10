@@ -9,6 +9,8 @@
 
 class UMouseInputModeManager;
 class ABaseTile;
+class AHexFrame;
+class ALevelGameMode;
 class UMouseInputModeDataAsset;
 
 /**
@@ -24,7 +26,7 @@ public:
     virtual void OnRightButtonPressed() {};
     virtual void OnLeftButtonClicked() {};
     virtual void OnRightButtonClicked() {};
-    virtual void OnTick(float deltaTime) {};
+    virtual void OnTick(float deltaTime);
 
     virtual void InitMode(UMouseInputModeManager* modeManager, UMouseInputModeDataAsset* dataAsset);
     virtual void EnterMode(APlayerController* playerController);
@@ -33,6 +35,10 @@ public:
 protected:
     ABaseTile* GetTileUnderCursor() const;
 
+    virtual void ProcessHexFrame();
+    virtual bool IsCurrentTileSuitable();
+
+    void ReturnToDefaultMode() const;
 
 protected:
     UPROPERTY()
@@ -45,4 +51,8 @@ protected:
 
     FLinearColor mInactiveTileColor;
     FLinearColor mActiveTileColor;
+
+    ABaseTile* mCurrentTile;
+    AHexFrame* mHexFrame;
+    ALevelGameMode* mLevelGameMode;
 };

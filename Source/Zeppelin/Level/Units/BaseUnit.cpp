@@ -8,6 +8,7 @@
 #include "Components/PointLightComponent.h"
 
 #include "Components/UnitMovementComponent.h"
+#include "Components/TransportComponent.h"
 #include "Tiles/BaseTile.h"
 
 #include "Messages/Messages.h"
@@ -39,7 +40,10 @@ void ABaseUnit::SetCurrentTile(ABaseTile* tile)
 	if (currentTile) {
 		currentTile->RemoveUnitFromTile(this);
 	}
-	tile->SetUnitForTile(this);
+
+	if (tile) {
+		tile->SetUnitForTile(this);
+	}
 
 	AEntityOnMap::SetCurrentTile(tile);
 }
@@ -107,6 +111,21 @@ const TArray<UUnitAction*>& ABaseUnit::GetUnitActions() const
 	return mActions;
 }
 
+void ABaseUnit::SetCurrentTransport(ABaseUnit* transportUnit)
+{
+	mCurrentTransport = transportUnit;
+}
+
+UTransportComponent* ABaseUnit::GetTransportComponent()
+{
+	return GetComponentByClass<UTransportComponent>();
+}
+
+bool ABaseUnit::HasTransportComponent()
+{
+	return GetTransportComponent() != nullptr;
+}
+
 void ABaseUnit::BeginPlay()
 {
 	Super::BeginPlay();
@@ -140,7 +159,9 @@ void ABaseUnit::InitActions()
 	for (auto& actionClass : mActionList->UnitActions) {
 		UUnitAction* action = NewObject<UUnitAction>(this, actionClass);
 		action->Initialize(this);
-		mActions.Add(action);
+		if (action->IsAvailable()) {
+			mActions.Add(action);
+		}
 	}
 }
 

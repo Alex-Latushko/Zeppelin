@@ -55,7 +55,7 @@ ALevelGameMode* ALevelGameMode::GetLevelGameMode(UWorld* world)
 
 void ALevelGameMode::SelectTile(ABaseTile* tile)
 {
-	SetSelectedEntity(tile->GetSelectedEntity());
+	SetSelectedEntity(tile->GetEntityOnTile());
 }
 
 void ALevelGameMode::SetSelectedEntity(AEntityOnMap* newEntity)
@@ -80,6 +80,11 @@ void ALevelGameMode::SetSelectedEntity(AEntityOnMap* newEntity)
 AEntityOnMap* ALevelGameMode::GetSelectedEntity() const
 {
 	return mSelectedEntity;
+}
+
+ABaseUnit* ALevelGameMode::GetSelectedUnit() const
+{
+	return Cast<ABaseUnit>(GetSelectedEntity());
 }
 
 void ALevelGameMode::TryMoveToTile(ABaseTile* tile)
@@ -154,6 +159,22 @@ void ALevelGameMode::LoadGame() {
 	UMessageBus::Broadcast(GetWorld(), message);
 }
 
+void ALevelGameMode::GetNeighbourTilesId(int32 tileId, std::array<int32, 6>& neighboursIds)
+{
+	if (mPathfinding) {
+		mPathfinding->GetNeighboursIds(tileId, neighboursIds);
+	}
+}
+
+int32 ALevelGameMode::GetDistanceBetweenTiles(const ABaseTile* fromTile, const ABaseTile* toTile) const
+{
+	if (mPathfinding) {
+		return mPathfinding->GetDistanceBetweenTiles(fromTile, toTile);
+	}
+
+	return -1;
+}
+
 void ALevelGameMode::BeginPlay()
 {
 	Super::BeginPlay();
@@ -163,6 +184,7 @@ void ALevelGameMode::BeginPlay()
 
 	SpawnUnit(mZepellinType, 3, 3);
 	SpawnUnit(mTestLandUnit, 4, 4);
+	SpawnUnit(mTestLandUnit, 4, 3);
 
 	InitUI();
 	InitTurnManager();
@@ -213,7 +235,7 @@ void ALevelGameMode::InitSubcriptions()
 
 void ALevelGameMode::SpawnUnit(TSubclassOf<ABaseUnit> unitClass, int tileHeight, int tileWidth)
 {
-	ABaseTile* tileToSpawn = mTileMap.GetTile(tileHeight, tileHeight);
+	ABaseTile* tileToSpawn = mTileMap.GetTile(tileHeight, tileWidth);
 	if (!tileToSpawn) {
 		return;
 	}
@@ -255,6 +277,19 @@ void ALevelGameMode::DrawZeppelinNeighbours() const
 void ALevelGameMode::ToggleDrawTilesIndexes()
 {
 	mShouldDrawTilesIndexes = !mShouldDrawTilesIndexes;
+}
+
+void ALevelGameMode::DrawDistanceToSelectedEntityTile(ABaseTile* fromTile)
+{
+	auto entity = GetSelectedEntity();
+	if (!entity) {
+		return;
+	}
+
+	auto distance = GetDistanceBetweenTiles(fromTile, entity->GetCurrentTile());
+
+	FString distanceStr = FString::Format(TEXT("{0}"), { distance });
+	DrawDebugString(GetWorld(), FVector(0, -20, 50), distanceStr, fromTile, FColor::Cyan, 0.f);
 }
 
 void ALevelGameMode::DrawTilesIndexes() const

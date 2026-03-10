@@ -45,9 +45,11 @@ public:
 	virtual void OnSelected() override;
 
 	bool IsTileEmpty() const;
-	AEntityOnMap* GetSelectedEntity() const;
+	AEntityOnMap* GetEntityOnTile() const;
+	void GetAllUnitsOnTile(TArray<ABaseUnit*>& units);
 
 	bool CanUnitEnterTile(const ABaseUnit* newUnit);
+	bool HasSpaceForUnit(const ABaseUnit* newUnit);
 	void SetUnitForTile(ABaseUnit* newUnit);
 	void RemoveUnitFromTile(ABaseUnit* newUnit);
 

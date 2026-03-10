@@ -24,12 +24,11 @@ void UMouseInputModeDefault::OnLeftButtonClicked()
 		return;
 	}
 
-	auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
-	if (!gameMode) {
+	if (!mLevelGameMode) {
 		return;
 	}
 
-	gameMode->SelectTile(baseTile);
+	mLevelGameMode->SelectTile(baseTile);
 }
 
 void UMouseInputModeDefault::OnRightButtonClicked()
@@ -39,56 +38,9 @@ void UMouseInputModeDefault::OnRightButtonClicked()
 		return;
 	}
 
-	auto gameMode = ALevelGameMode::GetLevelGameMode(GetWorld());
-	if (!gameMode) {
+	if (!mLevelGameMode) {
 		return;
 	}
 
-	gameMode->TryMoveToTile(tile);
-}
-
-void UMouseInputModeDefault::OnTick(float deltaTime)
-{
-	ProcessHexFrame();
-}
-
-void UMouseInputModeDefault::EnterMode(APlayerController* playerController)
-{
-	Super::EnterMode(playerController);
-
-	mHexFrame = mModeManager->GetBaseHexFrame();
-}
-
-void UMouseInputModeDefault::ExitMode()
-{
-	Super::ExitMode();
-
-	mCurrentTile = nullptr;
-	mHexFrame = nullptr;
-}
-
-void UMouseInputModeDefault::ProcessHexFrame()
-{
-	if (!mHexFrame) {
-		return;
-	}
-
-	ABaseTile* baseTile = GetTileUnderCursor();
-	if (!baseTile) {
-		mHexFrame->SetActorHiddenInGame(true);
-		mCurrentTile = nullptr;
-		return;
-	}
-
-	if (mCurrentTile == baseTile) {
-		return;
-	}
-
-	mCurrentTile = baseTile;
-	FVector frameLocation = mCurrentTile->GetActorLocation();
-	frameLocation.X -= 5;
-	frameLocation.Z = 20;
-
-	mHexFrame->SetActorHiddenInGame(false);
-	mHexFrame->SetActorLocation(frameLocation);
+	mLevelGameMode->TryMoveToTile(tile);
 }

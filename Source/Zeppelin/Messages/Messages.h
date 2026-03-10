@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Level/Input/MouseModes/MouseInputModeType.h"
 #include "Messages.generated.h"
 
 class ABaseUnit;
@@ -27,6 +28,18 @@ struct FUnitActionPointChanged {
 };
 
 USTRUCT()
+struct FHideUnitActionsPanel {
+	GENERATED_BODY()
+};
+
+USTRUCT()
 struct FResourceAmountChanged {
 	GENERATED_BODY()
+};
+
+USTRUCT()
+struct FSetMouseInputMode {
+	GENERATED_BODY()
+
+	EMouseInputModeType newModeType;
 };

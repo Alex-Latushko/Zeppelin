@@ -6,8 +6,6 @@
 #include "Level/Input/MouseModes/BaseMouseInputMode.h"
 #include "MouseInputModeDefault.generated.h"
 
-class AHexFrame;
-
 /**
  *
  */
@@ -21,14 +19,4 @@ public:
 
 	virtual void OnLeftButtonClicked() override;
 	virtual void OnRightButtonClicked() override;
-	virtual void OnTick(float deltaTime) override;
-	virtual void EnterMode(APlayerController* playerController) override;
-	virtual void ExitMode() override;
-
-protected:
-	void ProcessHexFrame();
-
-protected:
-	ABaseTile* mCurrentTile;
-	AHexFrame* mHexFrame;
 };

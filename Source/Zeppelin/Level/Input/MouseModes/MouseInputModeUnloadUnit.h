@@ -6,6 +6,8 @@
 #include "Level/Input/MouseModes/BaseMouseInputMode.h"
 #include "MouseInputModeUnloadUnit.generated.h"
 
+class UTransportComponent;
+
 /**
  *
  */
@@ -16,4 +18,15 @@ class ZEPPELIN_API UMouseInputModeUnloadUnit : public UBaseMouseInputMode
 
 public:
 	UMouseInputModeUnloadUnit();
+
+	virtual void OnLeftButtonClicked() override;
+	virtual void OnRightButtonClicked() override;
+	virtual void EnterMode(APlayerController* playerController);
+
+protected:
+	bool IsCurrentTileSuitable() override;
+	void CheckTransportComponent();
+
+protected:
+	UTransportComponent* mTransportComponent;
 };

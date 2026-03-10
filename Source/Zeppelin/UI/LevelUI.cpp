@@ -55,9 +55,8 @@ void ULevelUI::NativeConstruct()
         );
     }
 
-    if (TurnNumberTextBlock) {
-        UMessageBus::SubscribeWeakLambda<FTurnStarted>(this, [this](const FTurnStarted& message) {UpdateTurnNumber();});
-    }
+    UMessageBus::SubscribeWeakLambda<FTurnStarted>(this, [this](const FTurnStarted& message) {UpdateTurnNumber();});
+    UMessageBus::SubscribeWeakLambda<FHideUnitActionsPanel>(this, [this](const FHideUnitActionsPanel& message) {HideUnitActionsPanel();});
 
     mResourceTextBlocks.Add(EResourceType::Food, FoodAmountTextBlock);
     mResourceTextBlocks.Add(EResourceType::Wood, WoodAmountTextBlock);
@@ -111,6 +110,10 @@ void ULevelUI::HandleCompleteTurnButtonClicked()
 
 void ULevelUI::UpdateTurnNumber()
 {
+    if (!TurnNumberTextBlock) {
+        return;
+    }
+
     auto turnManager = GetWorld()->GetSubsystem<UTurnManager>();
     if (!turnManager) {
         return;
@@ -133,5 +136,12 @@ void ULevelUI::UpdateResourcesAmounts()
         }
 
         pair.Value->SetText(FText::AsNumber(levelInventory->GetResource(pair.Key)));
+    }
+}
+
+void ULevelUI::HideUnitActionsPanel()
+{
+    if (UnitActionsPanel) {
+        UnitActionsPanel->SetVisibility(ESlateVisibility::Hidden);
     }
 }

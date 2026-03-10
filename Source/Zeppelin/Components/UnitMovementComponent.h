@@ -16,7 +16,7 @@
 class ABaseUnit;
 
 
-UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
+UCLASS( ClassGroup=(Zeppelin), meta=(BlueprintSpawnableComponent) )
 class ZEPPELIN_API UUnitMovementComponent : public UActorComponent
 {
 	GENERATED_BODY()

@@ -35,7 +35,7 @@ void UUnitActionsPanel::InitWithUnit(const ABaseUnit* unit)
 		auto unitActions = unit->GetUnitActions();
 		for (const auto action : unitActions) {
 
-			if (!action->IsAvailable()) {
+			if (!action->CanExecute()) {
 				continue;
 			}
 

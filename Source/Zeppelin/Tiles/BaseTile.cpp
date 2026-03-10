@@ -65,7 +65,7 @@ bool ABaseTile::IsTileEmpty() const
 	return !(mAirUnit || mLandUnit);
 }
 
-AEntityOnMap* ABaseTile::GetSelectedEntity() const
+AEntityOnMap* ABaseTile::GetEntityOnTile() const
 {
 	if (mAirUnit) {
 		return Cast<AEntityOnMap>(mAirUnit);
@@ -74,16 +74,33 @@ AEntityOnMap* ABaseTile::GetSelectedEntity() const
 	return Cast<AEntityOnMap>(mLandUnit);
 }
 
+void ABaseTile::GetAllUnitsOnTile(TArray<ABaseUnit*>& units)
+{
+	units.Reset();
+	units.Add(mAirUnit);
+	units.Add(mLandUnit);
+}
+
 bool ABaseTile::CanUnitEnterTile(const ABaseUnit* newUnit)
+{
+	const int32 movementCost = newUnit->GetMovementForTerrain(GetTerrainType());
+	if (movementCost == 0) {
+		return false;
+	}
+
+	return HasSpaceForUnit(newUnit);
+}
+
+bool ABaseTile::HasSpaceForUnit(const ABaseUnit* newUnit)
 {
 	const auto domainType = newUnit->GetEntityDomain();
 	switch (domainType) {
-		case EEntityDomain::Air : {
-			return mAirUnit == nullptr;
-		}
-		case EEntityDomain::Land: {
-			return mLandUnit == nullptr;
-		}
+	case EEntityDomain::Air: {
+		return mAirUnit == nullptr;
+	}
+	case EEntityDomain::Land: {
+		return mLandUnit == nullptr;
+	}
 	}
 	return false;
 }

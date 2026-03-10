@@ -33,7 +33,7 @@ void UUnitMovementComponent::SetNextTileToMove(ABaseTile* nextTile)
 		return;
 	}
 
-	if (!nextTile->CanUnitEnterTile(mOwner)) {
+	if (!nextTile->HasSpaceForUnit(mOwner)) {
 		ensureMsgf(false, TEXT("Unit cannot enter a tile!"));
 		isMoving = false;
 		return;

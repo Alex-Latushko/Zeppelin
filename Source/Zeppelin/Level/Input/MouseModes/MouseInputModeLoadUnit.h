@@ -6,6 +6,8 @@
 #include "Level/Input/MouseModes/BaseMouseInputMode.h"
 #include "MouseInputModeLoadUnit.generated.h"
 
+class ABaseUnit;
+
 /**
  *
  */
@@ -16,4 +18,13 @@ class ZEPPELIN_API UMouseInputModeLoadUnit : public UBaseMouseInputMode
 
 public:
 	UMouseInputModeLoadUnit();
+
+	virtual void OnLeftButtonClicked() override;
+	virtual void OnRightButtonClicked() override;
+
+protected:
+	bool IsCurrentTileSuitable() override;
+
+protected:
+	TArray<ABaseUnit*> mUnitsOnTile;
 };
