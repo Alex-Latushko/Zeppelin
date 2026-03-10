@@ -60,14 +60,14 @@ private:
 	const TileMap& mTileMap;
 
 	// https://www.redblobgames.com/grids/hexagons/
-	// odd-q grid
+	// even-q grid
 	typedef  std::array<FIntPoint, 6> NeighboursDifference;
 	std::array<NeighboursDifference, 2> mNeighboursDifferences{ {
-			// if the cell is in the odd rows 
+			// if the cell is in the even cols
 			{{{+1, 0}, {-1, +1}, {0, -1},
 			  {-1, 0}, {0, +1}, {+1, +1}}},
 
-			  // if the cell is in the even rows 
+			  // if the cell is in the odd cols
 			{{{ +1, 0 }, {0, -1}, {-1, -1},
 			  {-1, 0},{+1, -1}, {0, +1}}}
 	}};

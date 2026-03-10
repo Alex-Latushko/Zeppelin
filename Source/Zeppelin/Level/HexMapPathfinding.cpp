@@ -50,11 +50,11 @@ void HexMapPathfinding::FindPath(const ABaseUnit* fromPawn, const ABaseTile* toT
 int32 HexMapPathfinding::GetDistanceBetweenTiles(const ABaseTile* fromTile, const ABaseTile* toTile) const
 {
 	if (!fromTile) {
-		return 0;
+		return -1;
 	}
 
 	if (!toTile) {
-		return 0;
+		return -1;
 	}
 
 	const FIntPoint fromIndexes = fromTile->GetIndexes();
@@ -77,9 +77,11 @@ int32 HexMapPathfinding::HexDistance(const FIntPoint& a, const FIntPoint& b) con
 
 FIntVector HexMapPathfinding::OffsetToCubeCoordinates(const FIntPoint& hex) const
 {
+	// even-q ,x for coloms
+	bool parity = hex.X & 1;
 	int32 x = hex.X;
-	int32 z = hex.Y - (hex.X - (hex.X & 1)) / 2;
-	int32 y = -x - z;
+	int32 y = hex.Y - (hex.X + parity) / 2;
+	int32 z = -x - y;
 	return FIntVector(x, y, z);
 }
 
@@ -103,7 +105,7 @@ void HexMapPathfinding::ProcessTile(const ABaseUnit* fromPawn, const ABaseTile* 
 		}
 
 		auto neighbourTile = mTileMap.GetTileById(neighbourId);
-		if (!neighbourTile->CanUnitEnterTile(fromPawn)) {
+		if (!neighbourTile->HasSpaceForUnit(fromPawn)) {
 			continue;
 		}
 
