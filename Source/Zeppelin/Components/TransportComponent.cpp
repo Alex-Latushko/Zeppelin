@@ -89,7 +89,7 @@ void UTransportComponent::UnloadUnit(ABaseTile* toTile)
 bool UTransportComponent::CanLoadUnit(ABaseUnit* unit)
 {
 	if (mUnitsOnBoard.Num() >= GetCapacity()) {
-		false;
+		return false;
 	}
 
 	// TODO
