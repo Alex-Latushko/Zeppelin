@@ -3,6 +3,8 @@
 
 #include "Level/Units/BaseUnit.h"
 
+#include "Components/WidgetComponent.h"
+
 #include "Level/UnitActions/UnitAction.h"
 #include "Level/UnitActions/UnitActionsList.h"
 #include "Components/PointLightComponent.h"
@@ -13,6 +15,8 @@
 
 #include "Messages/Messages.h"
 #include "Messages/MessageBus.h"
+
+#include "UI/UnitStatusWidget.h"
 
 ABaseUnit::ABaseUnit() {
 	pointLightComponent = CreateDefaultSubobject<UPointLightComponent>("SelectedMarker");
@@ -126,11 +130,17 @@ bool ABaseUnit::HasTransportComponent()
 	return GetTransportComponent() != nullptr;
 }
 
+void ABaseUnit::UpdateStatusWidget()
+{
+	mUnitStatusWidget->UpdateUnitStatus();
+}
+
 void ABaseUnit::BeginPlay()
 {
 	Super::BeginPlay();
 
 	InitActions();
+	InitStatusWidget();
 
 	UMessageBus::SubscribeWeakLambda<FTurnStarted>(this, [this](const FTurnStarted& message) {OnTurnStarted(); });
 }
@@ -163,6 +173,20 @@ void ABaseUnit::InitActions()
 			mActions.Add(action);
 		}
 	}
+}
+
+void ABaseUnit::InitStatusWidget()
+{
+	mUnitStatusWidgetComponent = NewObject<UWidgetComponent>(this);
+	mUnitStatusWidgetComponent->SetupAttachment(bodyMesh);
+	mUnitStatusWidgetComponent->RegisterComponent();
+	mUnitStatusWidgetComponent->SetWidgetClass(mUnitStatusWidgetClass);
+	mUnitStatusWidgetComponent->SetWidgetSpace(EWidgetSpace::Screen);
+	mUnitStatusWidgetComponent->SetDrawSize(FVector2D(50, 25));
+	mUnitStatusWidgetComponent->SetRelativeLocation(FVector(0, 0, 150));
+	mUnitStatusWidget = Cast<UUnitStatusWidget>(mUnitStatusWidgetComponent->GetUserWidgetObject());
+
+	mUnitStatusWidget->Init(this);
 }
 
 int32 ABaseUnit::GetMaxActionPoints() const

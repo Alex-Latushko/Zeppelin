@@ -58,6 +58,7 @@ void UTransportComponent::LoadUnit(ABaseUnit* unit)
 
 	mUnitsOnBoard.Add(unit);
 	mSelectedUnitOnBoard = unit;
+	mOwner->UpdateStatusWidget();
 
 	FHideUnitActionsPanel msg;
 	UMessageBus::Broadcast(mOwner->GetWorld(), msg);
@@ -82,8 +83,7 @@ void UTransportComponent::UnloadUnit(ABaseTile* toTile)
 	mSelectedUnitOnBoard->SetActorLocation(locationToSpawn);
 	mSelectedUnitOnBoard->ResetAllActionPoints();
 	mSelectedUnitOnBoard = nullptr;
-	//TODO
-	// Update UI of the transport unit
+	mOwner->UpdateStatusWidget();
 }
 
 bool UTransportComponent::CanLoadUnit(ABaseUnit* unit)

@@ -17,6 +17,9 @@ class UTransportComponent;
 class ABaseTile;
 class UUnitActionsList;
 class UUnitAction;
+class UUnitStatusWidget;
+class UWidgetComponent;
+
 /**
  * 
  */
@@ -53,12 +56,15 @@ public:
 	UTransportComponent* GetTransportComponent();
 	bool HasTransportComponent();
 
+	void UpdateStatusWidget();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
 	void SetCurrentActionPoints(int32 value);
 	void InitActions();
+	void InitStatusWidget();
 
 protected:
 	UPROPERTY(EditAnywhere)
@@ -81,6 +87,13 @@ protected:
 
 	UPROPERTY()
 	TArray<UUnitAction*> mActions;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf< UUnitStatusWidget> mUnitStatusWidgetClass;
+	UPROPERTY()
+	UWidgetComponent* mUnitStatusWidgetComponent;
+	UPROPERTY()
+	UUnitStatusWidget* mUnitStatusWidget;
 
 	ABaseUnit* mCurrentTransport;
 };
