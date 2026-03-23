@@ -10,7 +10,7 @@
 
 #include "BaseUnit.generated.h"
 
-class UPointLightComponent;
+class UDecalComponent;
 
 class UUnitMovementComponent;
 class UTransportComponent;
@@ -67,8 +67,8 @@ protected:
 	void InitStatusWidget();
 
 protected:
-	UPROPERTY(EditAnywhere)
-	UPointLightComponent* pointLightComponent;
+	UPROPERTY(EditDefaultsOnly)
+	UDecalComponent* unitSelectionDecal;
 
 	UPROPERTY(EditAnywhere)
 	UUnitMovementComponent* mUnitMovementComponent;

@@ -4,10 +4,10 @@
 #include "Level/Units/BaseUnit.h"
 
 #include "Components/WidgetComponent.h"
+#include "Components/DecalComponent.h"
 
 #include "Level/UnitActions/UnitAction.h"
 #include "Level/UnitActions/UnitActionsList.h"
-#include "Components/PointLightComponent.h"
 
 #include "Components/UnitMovementComponent.h"
 #include "Components/TransportComponent.h"
@@ -19,22 +19,24 @@
 #include "UI/UnitStatusWidget.h"
 
 ABaseUnit::ABaseUnit() {
-	pointLightComponent = CreateDefaultSubobject<UPointLightComponent>("SelectedMarker");
-	pointLightComponent->SetupAttachment(bodyMesh);
-	pointLightComponent->SetVisibility(false);
-
 	mUnitMovementComponent = CreateDefaultSubobject<UUnitMovementComponent>("Movement");
+
+	unitSelectionDecal = CreateDefaultSubobject<UDecalComponent>("UnitSelectionDecal");
+	unitSelectionDecal->SetupAttachment(rootComponent);
+	unitSelectionDecal->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
+	unitSelectionDecal->DecalSize = FVector(50.f, 85.f, 85.f);
+	unitSelectionDecal->SetVisibility(false);
 }
 
 void ABaseUnit::OnSelected()
 {
-	pointLightComponent->SetVisibility(true);
+	unitSelectionDecal->SetVisibility(true);
 	UE_LOG(LogTemp, Display, TEXT("Unit selected: %s"), *GetName());
 }
 
 void ABaseUnit::OnDeselected()
 {
-	pointLightComponent->SetVisibility(false);
+	unitSelectionDecal->SetVisibility(false);
 	UE_LOG(LogTemp, Display, TEXT("Unit deselected: %s"), *GetName());
 }
 
